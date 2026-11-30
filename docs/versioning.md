@@ -6,16 +6,13 @@ it to `0.18.0`, `0.19.0`, or another shorter sequence.
 
 ## Current release train
 
-- Latest published release before this preparation: `0.171.0`.
-- Locally prepared capability release candidate: `0.172.0`.
-- Possible compatible fixes afterward: `0.172.1`, `0.172.2`.
+- Latest published release: `0.172.0`.
+- Current development train: `0.173.0`.
+- Strategic milestone: `0.180.0`.
 
-Release preparation has set package metadata and dated changelog entries to
-`0.172.0`. This does not mean a tag, GitHub Release, or PyPI publication exists.
-The core foundation work includes symbol identity, structured resolution,
-plugin lifecycle, diagnostics/provenance, ScanResult, and structured reporting.
-Persistence extraction remains deferred. Installed editable checkouts must be
-reinstalled after this metadata change to report the prepared version.
+Package metadata remains at `0.172.0` until authorized release preparation.
+The precision benchmark measures the published engine as a foundation for
+development on the next train.
 
 ## Choosing a version
 
@@ -99,10 +96,6 @@ Documenting it does not authorize publication during ordinary development.
 12. Create the GitHub Release for that tag, with release notes and artifacts.
 13. Publish the verified artifacts to PyPI.
 
-The `0.172.0` candidate is now in release preparation. Its version bump and
-dated changelog are preparation metadata, not publication. Complete artifact
-validation and review before the separately authorized commit, tag and release.
-
 ## Future release automation
 
 The repository currently has `.github/workflows/tests.yml`, which runs tests
@@ -130,7 +123,7 @@ The audit establishing this policy found these categories:
 
 | Occurrences | Classification and action |
 | --- | --- |
-| `pyproject.toml [project].version` | Canonical package metadata; was `0.171.0` at the policy audit, now `0.172.0` during release preparation. |
+| `pyproject.toml [project].version` | Canonical package metadata; was `0.171.0` at the policy audit, subsequently updated to `0.172.0` for that release. |
 | CLI `--version` | Runtime consumer of installed package metadata; unchanged. |
 | SARIF `tool.driver.version = "1.0.0"` | Incorrect hardcoded DRSource runtime version; replaced with installed package metadata. |
 | SARIF `version = "2.1.0"` and schema URL | Legitimate SARIF format identifiers; unchanged. |

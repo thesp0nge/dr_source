@@ -1,0 +1,468 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "cmd-argument-vector",
+      "language": "python",
+      "target": "fixtures/python/cmd-argument-vector",
+      "cwe": "CWE-78",
+      "category": "COMMAND_INJECTION",
+      "vulnerable": false,
+      "location": {
+        "file": "app.py",
+        "line": 7
+      },
+      "rationale": "A fixed executable receives the input as one argument with no shell or downstream command evaluation.",
+      "assumptions": "Flask request values are arbitrary strings. Shell calls use POSIX semantics with /bin/echo as a trusted fixed executable.",
+      "characteristics": [
+        "argument-vector",
+        "fixed-executable"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "cmd-branch-after-constant",
+      "language": "python",
+      "target": "fixtures/python/cmd-branch-after-constant",
+      "cwe": "CWE-78",
+      "category": "COMMAND_INJECTION",
+      "vulnerable": false,
+      "location": {
+        "file": "app.py",
+        "line": 11
+      },
+      "rationale": "A post-branch overwrite dominates the sink on both paths.",
+      "assumptions": "Flask request values are arbitrary strings. Shell calls use POSIX semantics with /bin/echo as a trusted fixed executable.",
+      "characteristics": [
+        "branch-join",
+        "reassignment"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "cmd-branch-else-constant",
+      "language": "python",
+      "target": "fixtures/python/cmd-branch-else-constant",
+      "cwe": "CWE-78",
+      "category": "COMMAND_INJECTION",
+      "vulnerable": true,
+      "location": {
+        "file": "app.py",
+        "line": 10
+      },
+      "rationale": "Both branches are reachable, and the request branch reaches the sink without a trusted overwrite.",
+      "assumptions": "Flask request values are arbitrary strings. Shell calls use POSIX semantics with /bin/echo as a trusted fixed executable.",
+      "characteristics": [
+        "branch-join",
+        "reassignment"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "cmd-import-alias",
+      "language": "python",
+      "target": "fixtures/python/cmd-import-alias",
+      "cwe": "CWE-78",
+      "category": "COMMAND_INJECTION",
+      "vulnerable": true,
+      "location": {
+        "file": "renderers.py",
+        "line": 4
+      },
+      "rationale": "The import alias names the wrapper that concatenates the request input into shell syntax.",
+      "assumptions": "Flask request values are arbitrary strings. Shell calls use POSIX semantics with /bin/echo as a trusted fixed executable. Project fixtures are importable from the project root.",
+      "characteristics": [
+        "cross-file",
+        "import-alias",
+        "argument-propagation"
+      ],
+      "unsupported_scenario": "Python project import alias binding"
+    },
+    {
+      "id": "cmd-import-alias-vector",
+      "language": "python",
+      "target": "fixtures/python/cmd-import-alias-vector",
+      "cwe": "CWE-78",
+      "category": "COMMAND_INJECTION",
+      "vulnerable": false,
+      "location": {
+        "file": "renderers.py",
+        "line": 4
+      },
+      "rationale": "The aliased wrapper passes input only as data to a fixed program without a shell.",
+      "assumptions": "Flask request values are arbitrary strings. Shell calls use POSIX semantics with /bin/echo as a trusted fixed executable. Project fixtures are importable from the project root.",
+      "characteristics": [
+        "cross-file",
+        "import-alias",
+        "argument-vector"
+      ],
+      "unsupported_scenario": "Python project import alias binding"
+    },
+    {
+      "id": "cmd-import-argument",
+      "language": "python",
+      "target": "fixtures/python/cmd-import-argument",
+      "cwe": "CWE-78",
+      "category": "COMMAND_INJECTION",
+      "vulnerable": true,
+      "location": {
+        "file": "renderers.py",
+        "line": 4
+      },
+      "rationale": "The explicit import selects the wrapper where the request input is concatenated into shell syntax.",
+      "assumptions": "Flask request values are arbitrary strings. Shell calls use POSIX semantics with /bin/echo as a trusted fixed executable. Project fixtures are importable from the project root.",
+      "characteristics": [
+        "cross-file",
+        "explicit-import",
+        "same-name",
+        "argument-propagation"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "cmd-import-constant",
+      "language": "python",
+      "target": "fixtures/python/cmd-import-constant",
+      "cwe": "CWE-78",
+      "category": "COMMAND_INJECTION",
+      "vulnerable": false,
+      "location": {
+        "file": "renderers.py",
+        "line": 4
+      },
+      "rationale": "The explicit import passes a fixed literal to the selected wrapper.",
+      "assumptions": "Flask request values are arbitrary strings. Shell calls use POSIX semantics with /bin/echo as a trusted fixed executable. Project fixtures are importable from the project root. The wrapper is only invoked by the shown application call.",
+      "characteristics": [
+        "cross-file",
+        "explicit-import",
+        "same-name",
+        "argument-propagation"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "cmd-local-argument",
+      "language": "python",
+      "target": "fixtures/python/cmd-local-argument",
+      "cwe": "CWE-78",
+      "category": "COMMAND_INJECTION",
+      "vulnerable": true,
+      "location": {
+        "file": "app.py",
+        "line": 6
+      },
+      "rationale": "The locally bound function receives request input and appends it to a shell command.",
+      "assumptions": "Flask request values are arbitrary strings. Shell calls use POSIX semantics with /bin/echo as a trusted fixed executable.",
+      "characteristics": [
+        "local-call",
+        "argument-propagation"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "cmd-local-constant",
+      "language": "python",
+      "target": "fixtures/python/cmd-local-constant",
+      "cwe": "CWE-78",
+      "category": "COMMAND_INJECTION",
+      "vulnerable": false,
+      "location": {
+        "file": "app.py",
+        "line": 6
+      },
+      "rationale": "The only call passes a literal to the shell wrapper.",
+      "assumptions": "Flask request values are arbitrary strings. Shell calls use POSIX semantics with /bin/echo as a trusted fixed executable. The wrapper is only invoked by the shown application call.",
+      "characteristics": [
+        "local-call",
+        "argument-propagation"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "cmd-quote",
+      "language": "python",
+      "target": "fixtures/python/cmd-quote",
+      "cwe": "CWE-78",
+      "category": "COMMAND_INJECTION",
+      "vulnerable": false,
+      "location": {
+        "file": "app.py",
+        "line": 9
+      },
+      "rationale": "POSIX quoting places the entire input in one shell word in an otherwise fixed command.",
+      "assumptions": "Flask request values are arbitrary strings. Shell calls use POSIX semantics with /bin/echo as a trusted fixed executable.",
+      "characteristics": [
+        "shell",
+        "contextual-quoting"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "cmd-shell-string",
+      "language": "python",
+      "target": "fixtures/python/cmd-shell-string",
+      "cwe": "CWE-78",
+      "category": "COMMAND_INJECTION",
+      "vulnerable": true,
+      "location": {
+        "file": "app.py",
+        "line": 7
+      },
+      "rationale": "Request input is appended directly to a command string interpreted by a shell.",
+      "assumptions": "Flask request values are arbitrary strings. Shell calls use POSIX semantics with /bin/echo as a trusted fixed executable.",
+      "characteristics": [
+        "shell",
+        "concatenation"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "cmd-unquoted",
+      "language": "python",
+      "target": "fixtures/python/cmd-unquoted",
+      "cwe": "CWE-78",
+      "category": "COMMAND_INJECTION",
+      "vulnerable": true,
+      "location": {
+        "file": "app.py",
+        "line": 7
+      },
+      "rationale": "The shell interprets request input appended to the command string, including shell syntax.",
+      "assumptions": "Flask request values are arbitrary strings. Shell calls use POSIX semantics with /bin/echo as a trusted fixed executable.",
+      "characteristics": [
+        "shell",
+        "direct"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "sql-direct-bound",
+      "language": "python",
+      "target": "fixtures/python/sql-direct-bound",
+      "cwe": "CWE-89",
+      "category": "SQL_INJECTION",
+      "vulnerable": false,
+      "location": {
+        "file": "app.py",
+        "line": 5
+      },
+      "rationale": "SQLite binds the input as a value under fixed SQL grammar.",
+      "assumptions": "Flask request values are arbitrary strings. Cursor parameters are SQLite cursors and the example schema exists.",
+      "characteristics": [
+        "direct",
+        "parameter-binding"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "sql-direct-concat",
+      "language": "python",
+      "target": "fixtures/python/sql-direct-concat",
+      "cwe": "CWE-89",
+      "category": "SQL_INJECTION",
+      "vulnerable": true,
+      "location": {
+        "file": "app.py",
+        "line": 5
+      },
+      "rationale": "Concatenated request input occupies part of the SQL statement and can change its grammar.",
+      "assumptions": "Flask request values are arbitrary strings. Cursor parameters are SQLite cursors and the example schema exists.",
+      "characteristics": [
+        "direct",
+        "concatenation"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "sql-html-escape",
+      "language": "python",
+      "target": "fixtures/python/sql-html-escape",
+      "cwe": "CWE-89",
+      "category": "SQL_INJECTION",
+      "vulnerable": true,
+      "location": {
+        "file": "app.py",
+        "line": 6
+      },
+      "rationale": "HTML escaping leaves SQL operators and whitespace available in an unquoted numeric expression.",
+      "assumptions": "Flask request values are arbitrary strings. Cursor parameters are SQLite cursors and the example schema exists.",
+      "characteristics": [
+        "wrong-context-sanitizer",
+        "numeric-expression"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "sql-inline-bound",
+      "language": "python",
+      "target": "fixtures/python/sql-inline-bound",
+      "cwe": "CWE-89",
+      "category": "SQL_INJECTION",
+      "vulnerable": false,
+      "location": {
+        "file": "app.py",
+        "line": 4
+      },
+      "rationale": "The inline request read is passed only as a bound value.",
+      "assumptions": "Flask request values are arbitrary strings. Cursor parameters are SQLite cursors and the example schema exists.",
+      "characteristics": [
+        "inline-source",
+        "parameter-binding"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "sql-inline-source",
+      "language": "python",
+      "target": "fixtures/python/sql-inline-source",
+      "cwe": "CWE-89",
+      "category": "SQL_INJECTION",
+      "vulnerable": true,
+      "location": {
+        "file": "app.py",
+        "line": 4
+      },
+      "rationale": "The inline request read is interpolated directly into SQL syntax.",
+      "assumptions": "Flask request values are arbitrary strings. Cursor parameters are SQLite cursors and the example schema exists.",
+      "characteristics": [
+        "inline-source",
+        "interpolation"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "sql-integer",
+      "language": "python",
+      "target": "fixtures/python/sql-integer",
+      "cwe": "CWE-89",
+      "category": "SQL_INJECTION",
+      "vulnerable": false,
+      "location": {
+        "file": "app.py",
+        "line": 5
+      },
+      "rationale": "Built-in int either rejects the input before the sink or interpolates an integer representation in a numeric expression.",
+      "assumptions": "Flask request values are arbitrary strings. Cursor parameters are SQLite cursors and the example schema exists.",
+      "characteristics": [
+        "numeric-conversion",
+        "interpolation"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "sql-overwrite-constant",
+      "language": "python",
+      "target": "fixtures/python/sql-overwrite-constant",
+      "cwe": "CWE-89",
+      "category": "SQL_INJECTION",
+      "vulnerable": false,
+      "location": {
+        "file": "app.py",
+        "line": 6
+      },
+      "rationale": "An unconditional overwrite replaces the input with a fixed SQL value.",
+      "assumptions": "Flask request values are arbitrary strings. Cursor parameters are SQLite cursors and the example schema exists.",
+      "characteristics": [
+        "reassignment",
+        "constant"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "sql-overwrite-source",
+      "language": "python",
+      "target": "fixtures/python/sql-overwrite-source",
+      "cwe": "CWE-89",
+      "category": "SQL_INJECTION",
+      "vulnerable": true,
+      "location": {
+        "file": "app.py",
+        "line": 6
+      },
+      "rationale": "The last assignment replaces the constant with input used as SQL syntax.",
+      "assumptions": "Flask request values are arbitrary strings. Cursor parameters are SQLite cursors and the example schema exists.",
+      "characteristics": [
+        "reassignment",
+        "concatenation"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "sql-receiver-recorder",
+      "language": "python",
+      "target": "fixtures/python/sql-receiver-recorder",
+      "cwe": "CWE-89",
+      "category": "SQL_INJECTION",
+      "vulnerable": false,
+      "location": {
+        "file": "app.py",
+        "line": 10
+      },
+      "rationale": "The receiver stores the constructed text on an object without invoking a SQL engine.",
+      "assumptions": "Flask request values are arbitrary strings. Cursor parameters are SQLite cursors and the example schema exists.",
+      "characteristics": [
+        "receiver-binding",
+        "sink-lookalike",
+        "concatenation"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "sql-receiver-sqlite",
+      "language": "python",
+      "target": "fixtures/python/sql-receiver-sqlite",
+      "cwe": "CWE-89",
+      "category": "SQL_INJECTION",
+      "vulnerable": true,
+      "location": {
+        "file": "app.py",
+        "line": 8
+      },
+      "rationale": "The SQLite connection parses the constructed numeric predicate as SQL.",
+      "assumptions": "Flask request values are arbitrary strings. Cursor parameters are SQLite cursors and the example schema exists.",
+      "characteristics": [
+        "receiver-binding",
+        "concatenation"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "sql-return-constant",
+      "language": "python",
+      "target": "fixtures/python/sql-return-constant",
+      "cwe": "CWE-89",
+      "category": "SQL_INJECTION",
+      "vulnerable": false,
+      "location": {
+        "file": "app.py",
+        "line": 6
+      },
+      "rationale": "The helper returns a fixed literal used in the query.",
+      "assumptions": "Flask request values are arbitrary strings. Cursor parameters are SQLite cursors and the example schema exists.",
+      "characteristics": [
+        "return-value",
+        "constant"
+      ],
+      "unsupported_scenario": null
+    },
+    {
+      "id": "sql-return-source",
+      "language": "python",
+      "target": "fixtures/python/sql-return-source",
+      "cwe": "CWE-89",
+      "category": "SQL_INJECTION",
+      "vulnerable": true,
+      "location": {
+        "file": "app.py",
+        "line": 8
+      },
+      "rationale": "The local helper returns input that becomes part of SQL syntax.",
+      "assumptions": "Flask request values are arbitrary strings. Cursor parameters are SQLite cursors and the example schema exists.",
+      "characteristics": [
+        "return-value",
+        "interpolation"
+      ],
+      "unsupported_scenario": null
+    }
+  ]
+}

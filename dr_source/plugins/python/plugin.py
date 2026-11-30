@@ -85,16 +85,21 @@ class PythonAstAnalyzer(AnalyzerPlugin):
                     current_file=file_path,
                     python_context=self.python_context,
                     structural_analysis=False,
+                    evaluate_inline_sources=vuln_type == "SQL_INJECTION",
                 )
                 
                 visitor.visit(tree)
 
                 for v in visitor.vulnerabilities:
+                    if "inline_source" in v:
+                        message = f"Taint flow from inline source '{v['inline_source']}' to sink '{v['sink']}'"
+                    else:
+                        message = f"Taint flow from source to sink '{v['sink']}' via variable '{v['variable']}'"
                     findings.append(Vulnerability(
                         file_path=file_path,
                         line_number=v["line"],
                         vulnerability_type=f"{vuln_type} (AST Taint)",
-                        message=f"Taint flow from source to sink '{v['sink']}' via variable '{v['variable']}'",
+                        message=message,
                         severity=severity,
                         trace=v["trace"],
                         plugin_name=self.name

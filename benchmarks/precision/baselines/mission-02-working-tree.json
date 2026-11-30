@@ -1,0 +1,625 @@
+{
+  "cases": [
+    {
+      "category": "COMMAND_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "cmd-argument-vector",
+      "location": {
+        "file": "app.py",
+        "line": 7
+      },
+      "matched": [
+        {
+          "category": "COMMAND_INJECTION",
+          "file": "app.py",
+          "line": 7,
+          "message": "Taint flow from source to sink 'subprocess.run' via variable 'value'",
+          "plugin": "Python AST Analyzer",
+          "severity": "CRITICAL",
+          "trace": [
+            "Tainted by request.args.get at line 6"
+          ],
+          "type": "COMMAND_INJECTION (AST Taint)"
+        }
+      ],
+      "outcome": "FP",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": false
+    },
+    {
+      "category": "COMMAND_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "cmd-branch-after-constant",
+      "location": {
+        "file": "app.py",
+        "line": 11
+      },
+      "matched": [],
+      "outcome": "TN",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": false
+    },
+    {
+      "category": "COMMAND_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "cmd-branch-else-constant",
+      "location": {
+        "file": "app.py",
+        "line": 10
+      },
+      "matched": [],
+      "outcome": "FN",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": true
+    },
+    {
+      "category": "COMMAND_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "cmd-import-alias",
+      "location": {
+        "file": "renderers.py",
+        "line": 4
+      },
+      "matched": [],
+      "outcome": "FN",
+      "resolution_warnings": [
+        "Unsupported or unresolved Python import binding for emit in <project>/app.py"
+      ],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": "Python project import alias binding",
+      "vulnerable": true
+    },
+    {
+      "category": "COMMAND_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "cmd-import-alias-vector",
+      "location": {
+        "file": "renderers.py",
+        "line": 4
+      },
+      "matched": [],
+      "outcome": "TN",
+      "resolution_warnings": [
+        "Unsupported or unresolved Python import binding for emit in <project>/app.py"
+      ],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": "Python project import alias binding",
+      "vulnerable": false
+    },
+    {
+      "category": "COMMAND_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "cmd-import-argument",
+      "location": {
+        "file": "renderers.py",
+        "line": 4
+      },
+      "matched": [],
+      "outcome": "FN",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [
+        {
+          "category": "COMMAND_INJECTION",
+          "file": "app.py",
+          "line": 4,
+          "message": "Taint flow from source to sink 'os.system' via variable 'value'",
+          "plugin": "Python AST Analyzer",
+          "severity": "CRITICAL",
+          "trace": [
+            "Tainted by request.args.get at line 5",
+            "Passed to render() in renderers.py at line 6"
+          ],
+          "type": "COMMAND_INJECTION (AST Taint)"
+        }
+      ],
+      "unsupported_scenario": null,
+      "vulnerable": true
+    },
+    {
+      "category": "COMMAND_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "cmd-import-constant",
+      "location": {
+        "file": "renderers.py",
+        "line": 4
+      },
+      "matched": [],
+      "outcome": "TN",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": false
+    },
+    {
+      "category": "COMMAND_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "cmd-local-argument",
+      "location": {
+        "file": "app.py",
+        "line": 6
+      },
+      "matched": [],
+      "outcome": "FN",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": true
+    },
+    {
+      "category": "COMMAND_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "cmd-local-constant",
+      "location": {
+        "file": "app.py",
+        "line": 6
+      },
+      "matched": [],
+      "outcome": "TN",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": false
+    },
+    {
+      "category": "COMMAND_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "cmd-quote",
+      "location": {
+        "file": "app.py",
+        "line": 9
+      },
+      "matched": [
+        {
+          "category": "COMMAND_INJECTION",
+          "file": "app.py",
+          "line": 9,
+          "message": "Taint flow from source to sink 'os.system' via variable 'word'",
+          "plugin": "Python AST Analyzer",
+          "severity": "CRITICAL",
+          "trace": [
+            "Tainted by request.args.get at line 7",
+            "Propagated to word at line 8"
+          ],
+          "type": "COMMAND_INJECTION (AST Taint)"
+        }
+      ],
+      "outcome": "FP",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": false
+    },
+    {
+      "category": "COMMAND_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "cmd-shell-string",
+      "location": {
+        "file": "app.py",
+        "line": 7
+      },
+      "matched": [
+        {
+          "category": "COMMAND_INJECTION",
+          "file": "app.py",
+          "line": 7,
+          "message": "Taint flow from source to sink 'subprocess.run' via variable 'value'",
+          "plugin": "Python AST Analyzer",
+          "severity": "CRITICAL",
+          "trace": [
+            "Tainted by request.args.get at line 6"
+          ],
+          "type": "COMMAND_INJECTION (AST Taint)"
+        }
+      ],
+      "outcome": "TP",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": true
+    },
+    {
+      "category": "COMMAND_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "cmd-unquoted",
+      "location": {
+        "file": "app.py",
+        "line": 7
+      },
+      "matched": [
+        {
+          "category": "COMMAND_INJECTION",
+          "file": "app.py",
+          "line": 7,
+          "message": "Taint flow from source to sink 'os.system' via variable 'value'",
+          "plugin": "Python AST Analyzer",
+          "severity": "CRITICAL",
+          "trace": [
+            "Tainted by request.args.get at line 6"
+          ],
+          "type": "COMMAND_INJECTION (AST Taint)"
+        }
+      ],
+      "outcome": "TP",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": true
+    },
+    {
+      "category": "SQL_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "sql-direct-bound",
+      "location": {
+        "file": "app.py",
+        "line": 5
+      },
+      "matched": [],
+      "outcome": "TN",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": false
+    },
+    {
+      "category": "SQL_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "sql-direct-concat",
+      "location": {
+        "file": "app.py",
+        "line": 5
+      },
+      "matched": [
+        {
+          "category": "SQL_INJECTION",
+          "file": "app.py",
+          "line": 5,
+          "message": "Taint flow from source to sink 'cursor.execute' via variable 'value'",
+          "plugin": "Python AST Analyzer",
+          "severity": "HIGH",
+          "trace": [
+            "Tainted by request.args.get at line 4"
+          ],
+          "type": "SQL_INJECTION (AST Taint)"
+        }
+      ],
+      "outcome": "TP",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": true
+    },
+    {
+      "category": "SQL_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "sql-html-escape",
+      "location": {
+        "file": "app.py",
+        "line": 6
+      },
+      "matched": [],
+      "outcome": "FN",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": true
+    },
+    {
+      "category": "SQL_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "sql-inline-bound",
+      "location": {
+        "file": "app.py",
+        "line": 4
+      },
+      "matched": [],
+      "outcome": "TN",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": false
+    },
+    {
+      "category": "SQL_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "sql-inline-source",
+      "location": {
+        "file": "app.py",
+        "line": 4
+      },
+      "matched": [
+        {
+          "category": "SQL_INJECTION",
+          "file": "app.py",
+          "line": 4,
+          "message": "Taint flow from inline source 'request.args.get' to sink 'cursor.execute'",
+          "plugin": "Python AST Analyzer",
+          "severity": "HIGH",
+          "trace": [
+            "Tainted by request.args.get at line 4",
+            "Reached cursor.execute at line 4"
+          ],
+          "type": "SQL_INJECTION (AST Taint)"
+        }
+      ],
+      "outcome": "TP",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": true
+    },
+    {
+      "category": "SQL_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "sql-integer",
+      "location": {
+        "file": "app.py",
+        "line": 5
+      },
+      "matched": [],
+      "outcome": "TN",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": false
+    },
+    {
+      "category": "SQL_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "sql-overwrite-constant",
+      "location": {
+        "file": "app.py",
+        "line": 6
+      },
+      "matched": [],
+      "outcome": "TN",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": false
+    },
+    {
+      "category": "SQL_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "sql-overwrite-source",
+      "location": {
+        "file": "app.py",
+        "line": 6
+      },
+      "matched": [
+        {
+          "category": "SQL_INJECTION",
+          "file": "app.py",
+          "line": 6,
+          "message": "Taint flow from source to sink 'cursor.execute' via variable 'value'",
+          "plugin": "Python AST Analyzer",
+          "severity": "HIGH",
+          "trace": [
+            "Tainted by request.args.get at line 5"
+          ],
+          "type": "SQL_INJECTION (AST Taint)"
+        }
+      ],
+      "outcome": "TP",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": true
+    },
+    {
+      "category": "SQL_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "sql-receiver-recorder",
+      "location": {
+        "file": "app.py",
+        "line": 10
+      },
+      "matched": [
+        {
+          "category": "SQL_INJECTION",
+          "file": "app.py",
+          "line": 10,
+          "message": "Taint flow from source to sink 'conn.execute' via variable 'value'",
+          "plugin": "Python AST Analyzer",
+          "severity": "HIGH",
+          "trace": [
+            "Tainted by request.args.get at line 9"
+          ],
+          "type": "SQL_INJECTION (AST Taint)"
+        }
+      ],
+      "outcome": "FP",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": false
+    },
+    {
+      "category": "SQL_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "sql-receiver-sqlite",
+      "location": {
+        "file": "app.py",
+        "line": 8
+      },
+      "matched": [
+        {
+          "category": "SQL_INJECTION",
+          "file": "app.py",
+          "line": 8,
+          "message": "Taint flow from source to sink 'conn.execute' via variable 'value'",
+          "plugin": "Python AST Analyzer",
+          "severity": "HIGH",
+          "trace": [
+            "Tainted by request.args.get at line 7"
+          ],
+          "type": "SQL_INJECTION (AST Taint)"
+        }
+      ],
+      "outcome": "TP",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": true
+    },
+    {
+      "category": "SQL_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "sql-return-constant",
+      "location": {
+        "file": "app.py",
+        "line": 6
+      },
+      "matched": [],
+      "outcome": "TN",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": false
+    },
+    {
+      "category": "SQL_INJECTION",
+      "duplicates": [],
+      "failures": [],
+      "id": "sql-return-source",
+      "location": {
+        "file": "app.py",
+        "line": 8
+      },
+      "matched": [],
+      "outcome": "FN",
+      "resolution_warnings": [],
+      "status": "completed",
+      "unexpected": [],
+      "unsupported_scenario": null,
+      "vulnerable": true
+    }
+  ],
+  "metadata": {
+    "analyzers": {
+      "pattern_matcher": "dr_source.plugins.pattern.plugin:PatternAnalyzer",
+      "python_ast": "dr_source.plugins.python.plugin:PythonAstAnalyzer",
+      "regex_all": "dr_source.plugins.regex.plugin:RegexAnalyzer"
+    },
+    "commit": "a15b8280e0d7d470b03ba40ed723ea44f037fed1",
+    "corpus_sha256": "a78094dc669bc2818a75cf004a69b4bacd3f7a08bb77b309a574f1802997dc99",
+    "dependencies": {
+      "platformdirs": "4.4.0",
+      "pyyaml": "6.0.3",
+      "tqdm": "4.70.1",
+      "tree-sitter": "0.23.2",
+      "tree-sitter-java": "0.23.5",
+      "tree-sitter-javascript": "0.23.1",
+      "tree-sitter-php": "0.23.11",
+      "tree-sitter-ruby": "0.23.1"
+    },
+    "development_train": "0.173.0",
+    "engine_file_sha256": {
+      "dr_source/plugins/python/plugin.py": "bc9da66511cac94a2da248826ad27f0779abf7bfdfa9a7d61bec74afff89f06e",
+      "dr_source/plugins/python/taint_visitor.py": "8f0f45b95cc401c3d02239e349f8a5453b8cb5c461b1963ada5c87cd427931f7"
+    },
+    "engine_worktree_modified": true,
+    "implementation": "Mission 02 working tree",
+    "python": "3.9.6",
+    "python_hash_seed": "0",
+    "ruleset": "factory",
+    "ruleset_sha256": "cd5348f7f147d387a0bcc4531dd738c837caba9805a167342a455bd932cc6a01",
+    "version": "0.172.0"
+  },
+  "metrics": {
+    "by_category": {
+      "COMMAND_INJECTION": {
+        "FN": 4,
+        "FP": 2,
+        "TN": 4,
+        "TP": 2,
+        "cases": 12,
+        "f1": 0.4,
+        "fpr": 0.3333333333333333,
+        "incomplete": 0,
+        "precision": 0.5,
+        "recall": 0.3333333333333333,
+        "scored": 12
+      },
+      "SQL_INJECTION": {
+        "FN": 2,
+        "FP": 1,
+        "TN": 5,
+        "TP": 4,
+        "cases": 12,
+        "f1": 0.7272727272727273,
+        "fpr": 0.16666666666666666,
+        "incomplete": 0,
+        "precision": 0.8,
+        "recall": 0.6666666666666666,
+        "scored": 12
+      }
+    },
+    "global": {
+      "FN": 6,
+      "FP": 3,
+      "TN": 9,
+      "TP": 6,
+      "cases": 24,
+      "f1": 0.5714285714285714,
+      "fpr": 0.25,
+      "incomplete": 0,
+      "precision": 0.6666666666666666,
+      "recall": 0.5,
+      "scored": 24
+    }
+  },
+  "schema_version": 1,
+  "valid": true
+}

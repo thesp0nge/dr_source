@@ -10,8 +10,9 @@ from dr_source.core.resolution import Resolution, ResolutionReason, ResolutionSt
 logger = logging.getLogger(__name__)
 
 class PythonTaintVisitor(ast.NodeVisitor):
-    def __init__(self, source_list: List[str], sink_list: List[Any], sanitizer_list: List[str], project_index: Optional[Any] = None, depth: int = 0, structural_analysis: bool = True, current_file: Optional[str] = None, python_context: Optional[Any] = None, *, analysis_context: Optional[AnalysisContext] = None):
+    def __init__(self, source_list: List[str], sink_list: List[Any], sanitizer_list: List[str], project_index: Optional[Any] = None, depth: int = 0, structural_analysis: bool = True, current_file: Optional[str] = None, python_context: Optional[Any] = None, *, analysis_context: Optional[AnalysisContext] = None, evaluate_inline_sources: bool = False):
         self.sources = set(source_list)
+        self.evaluate_inline_sources = evaluate_inline_sources
         self.sanitizers = set(s.split(".")[-1] for s in sanitizer_list)
         self.analysis_context = analysis_context
         if analysis_context is not None:
@@ -172,6 +173,24 @@ class PythonTaintVisitor(ast.NodeVisitor):
             return "source", name
         return None, None
 
+    def _inline_source(self, expression: ast.expr) -> Optional[Tuple[str, int]]:
+        """Find the first modeled source flowing through supported value expressions."""
+        pending = [expression]
+        while pending:
+            value = pending.pop()
+            if isinstance(value, ast.Call):
+                # Match the callee exactly and stop at the call boundary.
+                name = self._get_full_attr_name(value.func)
+                if name is not None and name in self.sources:
+                    return name, value.lineno
+            elif isinstance(value, ast.BinOp) and isinstance(value.op, ast.Add):
+                pending.extend((value.right, value.left))
+            elif isinstance(value, ast.JoinedStr):
+                pending.extend(reversed(value.values))
+            elif isinstance(value, ast.FormattedValue) and value.conversion == -1 and value.format_spec is None:
+                pending.append(value.value)
+        return None
+
     def _record_resolution_diagnostic(self, node: ast.Call, call_name: str, resolution: Resolution, origin: ResolutionOrigin) -> None:
         # Legacy standalone visitors without scan context retain lookup behavior.
         if self.analysis_context is not None:
@@ -303,6 +322,20 @@ class PythonTaintVisitor(ast.NodeVisitor):
                 for var in self._get_ids_from_node(arg):
                     t = self.is_tainted(var)
                     if t: self.vulnerabilities.append({"sink": match_name, "variable": var, "line": node.lineno, "trace": t["trace"]}); break
+                else:
+                    if self.evaluate_inline_sources and v_args is not None:
+                        source = self._inline_source(arg)
+                        if source is not None:
+                            name, line = source
+                            self.vulnerabilities.append({
+                                "sink": match_name,
+                                "inline_source": name,
+                                "line": node.lineno,
+                                "trace": [
+                                    f"Tainted by {name} at line {line}",
+                                    f"Reached {match_name} at line {node.lineno}",
+                                ],
+                            })
             for kw in node.keywords:
                 for var in self._get_ids_from_node(kw.value):
                     t = self.is_tainted(var)
@@ -343,6 +376,7 @@ class PythonTaintVisitor(ast.NodeVisitor):
                     current_file=t_file,
                     python_context=self.python_context,
                     analysis_context=self.analysis_context,
+                    evaluate_inline_sources=self.evaluate_inline_sources,
                 )
                 v.scopes = [tainted]; v.visit(f_def); self.vulnerabilities.extend(v.vulnerabilities)
             else:

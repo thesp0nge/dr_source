@@ -1,0 +1,73 @@
+# DRSource precision benchmark
+
+This development benchmark measures detection decisions on 24 curated Python projects. It provides a repeatable baseline for engineering work toward the 0.180.0 milestone. A later held-out or external corpus should measure whether improvements generalize.
+
+## Run locally
+
+From the checkout root, in the project's configured Python environment:
+
+```sh
+python -m benchmarks.precision.runner
+```
+
+The runner writes JSON to stdout and scanner progress to stderr. Add a repeatable `--case ID` option to reproduce an individual case. Exit code `0` means all selected cases completed, regardless of their score. Exit code `2` means the setup failed or at least one case is incomplete. An incomplete run includes per-case failure evidence and its metrics cover completed cases only. Use the Python and dependency versions recorded in the baseline for an equivalent run. The runner relies on the Unix signal-based timeout in Scanner.
+
+## Corpus and manifest
+
+There are six vulnerable and six safe operations for each of SQL injection (CWE-89) and OS command injection (CWE-78). The 12 pairs cover direct and inline input, SQLite parameter binding and concatenation, overwrite order, integer conversion and HTML escaping, returned values, real versus lookalike receivers, POSIX shell interpretation versus fixed executable argument vectors, shell-word quoting, branch merges, local calls, and explicit cross-file imports with collisions or aliases. Fixtures are scanned as text and ASTs. The harness never imports or executes them.
+
+The ground truth was specified from the APIs and code paths before scoring. Assumptions and rationale are outside the scanned source. SQLite tests treat request strings as arbitrary and use SQLite cursor semantics where applicable. The command cases use a POSIX shell when requested, a trusted fixed executable, and an argument position with no downstream command interpretation. Safety refers to the declared CWE at the designated operation. [SQLite parameter binding](https://docs.python.org/3/library/sqlite3.html#how-to-use-placeholders-to-bind-values-in-sql-queries) · [Subprocess security considerations](https://docs.python.org/3/library/subprocess.html#security-considerations) · [Shell-word quoting](https://docs.python.org/3/library/shlex.html#shlex.quote) · [HTML escaping](https://docs.python.org/3/library/html.html#html.escape)
+
+[Manifest version 1](precision/manifest.json) has a `schema_version` and a nonempty `cases` list. Each entry requires the following fields.
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Stable unique lowercase slug, used with `--case` |
+| `language` | `python` |
+| `target` | Project directory relative to the manifest under `fixtures/python` |
+| `cwe`, `category` | `CWE-89` / `SQL_INJECTION` or `CWE-78` / `COMMAND_INJECTION` |
+| `vulnerable` | Boolean ground-truth label |
+| `location` | Project-relative Python `file` and exact 1-based `line` of the operation |
+| `rationale`, `assumptions` | Why the operation is classified as it is and the conditions for that label |
+| `characteristics` | Unique nonempty scenario tags |
+| `unsupported_scenario` | Known engine limitation for this scenario, or null. Informational and still scored when complete |
+
+Projects must be disjoint and contain only regular Python files. The validator rejects symlinks and invalid operation locations.
+
+## Isolation and integrity
+
+Every case gets a new Scanner, analysis context, and index. Scanner indexes and analyzes the full case directory. The harness restricts entry-point discovery to the shipped Python AST, regex, and structural pattern analyzers, loads the in-package YAML with the normal loader, and restricts YAML search to that factory path. SQLite databases go under a temporary root via `DR_SOURCE_DB_DIRECTORY`, with a distinct directory per case. The temporary root is removed when the run ends. Project and user overlays, third-party entry points, dependency audit targets, external services, and AI are outside the run.
+
+Scanner reports files selected, which can include files that failed analysis. The harness checks file selection against the manifest project and captures engine warnings and errors, including indexing, parsing, plugin failures, and per-file timeouts. Escaping exceptions are recorded. Known Python resolution warnings for unsupported, unresolved, or ambiguous bindings are kept separately and leave the case scoreable. This instrumentation depends on current scanner and analyzer logging. Skips silent in those interfaces and an independent process-wide watchdog are outside this benchmark.
+
+## Scoring
+
+One decision is scored per completed case. A match requires the exact project-relative file, line, and category. The category is the base engine vulnerability type before its detector suffix, such as ` (AST Taint)`. A vulnerable label with a match is TP and without one is FN. A safe label with a match is FP and without one is TN.
+
+When multiple findings match, the first in deterministic order is retained as the match and the rest are surfaced as duplicates. This observes findings returned by ScanResult after Scanner's existing deduplication. Other findings are unexpected observations. Their presence cannot satisfy a positive label, and they do not add to the FP count because the manifest labels one operation per project.
+
+The report gives raw counts and precision `TP/(TP+FP)`, recall `TP/(TP+FN)`, FPR `FP/(FP+TN)`, and F1 `2TP/(2TP+FP+FN)` globally and per category. Zero denominators serialize as null. Output includes sorted findings and cases, the factory YAML and corpus SHA-256 digests, package and dependency versions, Git commit, and engine worktree status. Corpus identity covers the raw manifest bytes and each fixture's relative path and content. A fixed Python hash seed makes analyzer evidence that depends on set iteration repeatable under the recorded environment. Timing and temporary paths are excluded from the baseline.
+
+## Initial results
+
+| Category | Cases | TP | FP | TN | FN | Precision | Recall | FPR | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| All | 24 | 5 | 3 | 9 | 7 | 62.50% | 41.67% | 25.00% | 50.00% |
+| SQL injection | 12 | 3 | 1 | 5 | 3 | 75.00% | 50.00% | 16.67% | 60.00% |
+| OS command injection | 12 | 2 | 2 | 4 | 4 | 50.00% | 33.33% | 33.33% | 40.00% |
+
+All 24 cases completed, including both import-alias cases. There were no execution failures or duplicate findings and one unexpected finding with incorrect cross-file attribution. Two full runs produced byte-identical JSON. The existing diagnostic audit remained byte-identical across the mission with 183 sites and 51 findings. [Measured 0.172.0 baseline](precision/baselines/0.172.0.json) · [Accuracy investigation](precision/investigation.md)
+
+## Mission 02 development measurement
+
+The Python analyzer now recognizes an exact configured source call in explicitly modeled positional SQL-text arguments. It follows the value through binary addition used for concatenation and f-string fields with neither a conversion nor a format specifier. It records the call name and source line, and the finding trace also records the sink line. Existing assigned-variable evidence takes precedence when both forms appear in the same argument.
+
+Matching uses the written callee name. It leaves import binding, shadowing, and receiver identity unresolved. The evaluator treats wrapper calls as opaque and skips subscripts, general return values, and keyword arguments. Legacy assignment and sanitizer behavior still applies, and the legacy keyword path can report a previously tainted identifier without checking its keyword role.
+
+The only changed benchmark case was `sql-inline-source`, from FN to TP. `sql-inline-bound` remained TN and `sql-html-escape` remained FN. Global precision rose to 66.67% and recall to 50.00%, and command injection results held steady. The stored development report adds file-content SHA-256 digests for the two modified analyzer files to the runner metadata. The commit, worktree flag, corpus digest, and ruleset digest identify the remaining measurement inputs. The report represents the 0.173.0 development train with installed package metadata at 0.172.0. [Mission 02 working-tree measurement](precision/baselines/mission-02-working-tree.json)
+
+## External evaluation
+
+Plan a held-out comparison with Semgrep Community Edition and Opengrep. Pin each engine, ruleset revision and digest, runtime, enabled modes, and configuration. Use identical labeled operations, category mappings, and source locations. Document tool-specific rule provenance, result normalization, and behavior that requires unavailable engine features. Keep unsupported categories and incomplete runs visible alongside results on the shared category subset.
+
+Evaluate OWASP Benchmark separately as an external corpus. Pin the suite and expected-results revision, check language and CWE overlap, and define an adapter from suite labels to the benchmark's scoring unit before comparing results. Preserve the suite's published expected outcomes and review the licenses of the engines, rulesets, and fixtures before running or redistributing evaluation materials. No external engines were installed or run for this mission. The 24-case corpus is deliberately small and has balanced classes for development. Its aggregate precision depends on that mix.

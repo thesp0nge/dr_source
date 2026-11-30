@@ -8,6 +8,18 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- An isolated Python precision benchmark for SQL and OS command injection, with
+  independently labeled operations, exact-location scoring, and a measured
+  baseline against the 0.172.0 engine.
+
+### Fixed
+
+- Python SQL injection analysis now detects inline configured request-source
+  calls in modeled SQL-text arguments, including concatenation and plain
+  f-string interpolation. The new evaluation excludes separately bound values.
+
 ## [0.172.0] - 2026-10-08
 
 ### Added
