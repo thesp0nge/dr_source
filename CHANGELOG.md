@@ -10,6 +10,9 @@ and this project adheres to
 
 ### Added
 
+- A report-to-report precision regression gate that checks every benchmark
+  case and its finding evidence against the approved Mission 05.2 reference.
+
 - An isolated Python precision benchmark for SQL and OS command injection, with
   independently labeled operations, exact-location scoring, and a measured
   baseline against the 0.172.0 engine.

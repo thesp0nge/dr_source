@@ -185,6 +185,72 @@ the existing finding behavior. Registration from an earlier scan cannot
 qualify. Completeness covers the selected, supported files in a stable source
 snapshot. The existing project-wide binding vetoes still apply.
 
+## Precision regression gate
+
+Run the complete benchmark from the checkout root and compare the saved report
+with the approved reference.
+
+```sh
+python -m benchmarks.precision.runner > /tmp/drsource-candidate.json
+python -m benchmarks.precision.gate \
+  --reference benchmarks/precision/baselines/mission-05.2-working-tree.json \
+  --candidate /tmp/drsource-candidate.json
+```
+
+The gate reads existing reports and emits deterministic JSON. Its exit codes
+are independent of the runner's.
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Valid, comparable reports with no blocking regression |
+| `1` | Valid, comparable reports with one or more blocking regressions |
+| `2` | Invalid, incomplete, incompatible, or unreadable report |
+
+The default reference is the approved Mission 05.2 measurement. Its recorded
+Git base is `6e664a74afd02380be947904fd28a79d766d4d73` because it was measured
+with Mission 05.2 changes in the working tree. Its six engine file hashes match
+the files subsequently committed in `55294055b671359c3fe5b5a2963661aef0cbb4a9`.
+Preserve that historical identity. Reference advancement requires explicit
+engineering approval and a separately reviewed measurement. The gate never
+writes or promotes a reference. [Protected Mission 05.2 reference](precision/baselines/mission-05.2-working-tree.json)
+
+Both reports must cover the full current manifest, with one row per case and
+the exact ground-truth labels and operation locations. The gate recomputes
+outcomes, finding partitions, and global and per-category metrics using the
+existing scorer. It checks execution status and the validity flag against the
+case records. The `scored` count is the completed-case count. Partial
+`--case` runs and incomplete measurements are rejected, and undefined metrics
+retain their JSON null values.
+
+Both reports must match the current manifest and fixture digest, factory
+ruleset mode, analyzer configuration, Python hash seed, and recorded Python
+and dependency versions. Factory ruleset digest changes are explicitly
+reported and remain eligible for case comparison. Engine commits, package
+versions, and working-tree state describe implementation identity and can
+differ. These checks establish comparability from declared inputs and test
+internal report consistency. Report metadata alone cannot authenticate how
+a scan was produced.
+
+A TP becoming an FN or a TN becoming an FP blocks the gate, even when another
+case improves and aggregate metrics stay identical. FN-to-TP and FP-to-TN
+transitions are improvements. Existing FNs and FPs remain visible as debt.
+The output also lists unchanged TP and TN cases.
+
+New unexpected or duplicate observations block the gate. Removals are
+reported as improvements. Within each case and partition, identity consists
+of all serialized finding fields, including ordered trace steps, and
+comparison preserves multiplicity. Changes to existing matched findings,
+including message, trace, severity, and analyzer identity, are reported for
+review. Those changes alone do not create a blocking regression or establish
+trace correctness.
+
+A future CI or release-validation job can produce a full runner report in the
+reference environment and then invoke the gate as a separate step. Passing
+protects the known outcomes and observations of this 24-case development
+corpus. It establishes neither real-world detection accuracy nor general
+soundness. Independent external evaluation is still needed for regressions
+beyond the corpus.
+
 ## External evaluation
 
 Plan a held-out comparison with Semgrep Community Edition and Opengrep. Pin each engine, ruleset revision and digest, runtime, enabled modes, and configuration. Use identical labeled operations, category mappings, and source locations. Document tool-specific rule provenance, result normalization, and behavior that requires unavailable engine features. Keep unsupported categories and incomplete runs visible alongside results on the shared category subset.

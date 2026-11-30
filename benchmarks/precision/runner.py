@@ -17,7 +17,7 @@ import dr_source
 from dr_source.core.knowledge_base import KnowledgeBaseLoader
 from dr_source.core.scanner import Scanner
 from dr_source.core.utils import TimeoutException
-from .manifest import load_manifest, project_files
+from .manifest import corpus_digest, load_manifest, project_files
 from .scoring import score, summarize
 
 HERE = Path(__file__).resolve().parent
@@ -120,17 +120,6 @@ def scan_case(case, root, database_directory):
     for failure in logs.failures:
         failure["message"] = relative_message(failure["message"])
     return score(case, findings, logs.failures, map(relative_message, logs.resolution_warnings))
-
-
-def corpus_digest(cases, manifest):
-    digest = hashlib.sha256()
-    paths = {manifest}
-    for case in cases:
-        paths.update(project_files(manifest.parent / case["target"]))
-    for path in sorted(paths):
-        identity = path.relative_to(manifest.parent).as_posix().encode("utf-8")
-        digest.update(identity + b"\0" + hashlib.sha256(path.read_bytes()).digest())
-    return digest.hexdigest()
 
 
 def git(*args):

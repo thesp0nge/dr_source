@@ -1,5 +1,6 @@
 """Validate manifest labels and restrict the scan inputs to fixture projects."""
 
+import hashlib
 import json
 import re
 from pathlib import Path, PurePosixPath
@@ -37,6 +38,17 @@ def project_files(target):
     if not files:
         raise ValueError("fixture project is empty")
     return files
+
+
+def corpus_digest(cases, manifest):
+    digest = hashlib.sha256()
+    paths = {manifest}
+    for case in cases:
+        paths.update(project_files(manifest.parent / case["target"]))
+    for path in sorted(paths):
+        identity = path.relative_to(manifest.parent).as_posix().encode("utf-8")
+        digest.update(identity + b"\0" + hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
 
 
 def load_manifest(path):
