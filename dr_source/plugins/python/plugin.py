@@ -58,7 +58,7 @@ class PythonAstAnalyzer(AnalyzerPlugin):
             structural_visitor.visit(tree)
             for v in structural_visitor.vulnerabilities:
                 findings.append(Vulnerability(
-                    file_path=file_path,
+                    file_path=v["file_path"],
                     line_number=v["line"],
                     vulnerability_type=v["sink"],
                     message=v["trace"][0],
@@ -102,7 +102,7 @@ class PythonAstAnalyzer(AnalyzerPlugin):
                     else:
                         message = f"Taint flow from source to sink '{v['sink']}' via variable '{v['variable']}'"
                     findings.append(Vulnerability(
-                        file_path=file_path,
+                        file_path=v["file_path"],
                         line_number=v["line"],
                         vulnerability_type=f"{vuln_type} (AST Taint)",
                         message=message,

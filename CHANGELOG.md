@@ -22,6 +22,8 @@ and this project adheres to
 - Python SQL injection analysis preserves taint through modeled calls to
   standard-library `html.escape`. The factory Python SQL rules no longer list
   HTML escaping as a sanitizer. Numeric conversions retain their existing model.
+- Python cross-file taint findings now report the sink's file and line.
+  Caller locations remain in the evidence trace.
 
 ## [0.172.0] - 2026-10-08
 

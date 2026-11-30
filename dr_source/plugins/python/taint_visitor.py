@@ -47,13 +47,15 @@ class PythonTaintVisitor(ast.NodeVisitor):
             for mapper in self.framework_mappers:
                 struct_vulns = mapper.analyze_node(node)
                 for v in struct_vulns:
-                    self.vulnerabilities.append({
-                        "sink": v["type"],
-                        "variable": "structural",
-                        "line": v["line"],
-                        "trace": [v["message"]]
-                    })
+                    self._record_finding(v["line"], sink=v["type"], variable="structural", trace=[v["message"]])
         super().visit(node)
+
+    def _record_finding(self, line: int, **evidence: Any) -> None:
+        evidence["line"] = line
+        # A standalone visitor may analyze an AST without a source path.
+        if self.current_file is not None:
+            evidence["file_path"] = self.current_file
+        self.vulnerabilities.append(evidence)
 
     def _get_full_attr_name(self, node: ast.AST) -> Optional[str]:
         if isinstance(node, ast.Name): return node.id
@@ -359,20 +361,22 @@ class PythonTaintVisitor(ast.NodeVisitor):
                             trace = taint["trace"]
                             if taint.get("html_escaped"):
                                 trace = trace + [f"Reached {match_name} at line {node.lineno}"]
-                            self.vulnerabilities.append({"sink": match_name, "variable": var, "line": node.lineno, "trace": trace})
+                            self._record_finding(node.lineno, sink=match_name, variable=var, trace=trace)
                             evidence = None
                             break
                 if evidence:
-                    self.vulnerabilities.append({
-                        "sink": match_name,
-                        "inline_source": evidence["source"],
-                        "line": node.lineno,
-                        "trace": evidence["trace"] + [f"Reached {match_name} at line {node.lineno}"],
-                    })
+                    self._record_finding(
+                        node.lineno,
+                        sink=match_name,
+                        inline_source=evidence["source"],
+                        trace=evidence["trace"] + [f"Reached {match_name} at line {node.lineno}"],
+                    )
             for kw in node.keywords:
                 for var in self._get_ids_from_node(kw.value):
                     t = self.is_tainted(var)
-                    if t: self.vulnerabilities.append({"sink": match_name, "variable": var, "line": node.lineno, "trace": t["trace"]}); break
+                    if t:
+                        self._record_finding(node.lineno, sink=match_name, variable=var, trace=t["trace"])
+                        break
         else:
             f_def = self.functions.get(fn)
             if not f_def and self.project_index and self.depth < self.max_depth:

@@ -274,7 +274,8 @@ def test_scanner_isolates_cross_language_targets(
     unique_scan = Scanner(str(tmp_path))
     unique_scan.scan()
     assert unique_scan.all_findings
-    assert all(finding.file_path == str(caller) for finding in unique_scan.all_findings)
+    expected_file = target if language == "python" else caller
+    assert all(finding.file_path == str(expected_file) for finding in unique_scan.all_findings)
     assert all(
         any(f"Passed to {name}() in {target.name}" in step for step in finding.trace)
         for finding in unique_scan.all_findings

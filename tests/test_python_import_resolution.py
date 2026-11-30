@@ -92,7 +92,9 @@ def test_import_syntax_resolves_or_rejects_conservatively(
     diagnostics = [message for message in caplog.messages if "Ambiguous function" in message]
     if lookup_name in {"execute", "service_a.execute"}:
         assert len(scanner.all_findings) == 1
-        assert scanner.all_findings[0].file_path == str(project / "app.py")
+        assert (scanner.all_findings[0].file_path, scanner.all_findings[0].line_number) == (
+            str(project / "service_a.py"), 3,
+        )
         assert "service_a.py" in scanner.all_findings[0].trace[-1]
         assert not diagnostics
     else:
@@ -117,7 +119,7 @@ def test_unique_bare_function_flow_works_without_import_binding(
     finding = scanner.all_findings[0]
     assert finding.vulnerability_type == "COMMAND_INJECTION (AST Taint)"
     assert finding.plugin_name == "Python AST Analyzer"
-    assert finding.file_path == str(project / "app.py")
+    assert (finding.file_path, finding.line_number) == (str(project / "service_a.py"), 3)
     assert "sink 'os.system'" in finding.message
     assert finding.trace == [
         "Tainted by request.args.get at line 5",
@@ -165,9 +167,14 @@ def test_recursive_simulation_switches_to_callee_import_context(tmp_path, monkey
     scanner.scan()
     assert len(scanner.all_findings) == 1
     finding = scanner.all_findings[0]
-    assert finding.file_path == str(tmp_path / "app.py")
-    assert any("in service.py" in step for step in finding.trace)
-    assert any("in helper.py" in step for step in finding.trace)
+    assert finding.vulnerability_type == "COMMAND_INJECTION (AST Taint)"
+    assert (finding.file_path, finding.line_number) == (str(tmp_path / "helper.py"), 3)
+    assert finding.plugin_name == "Python AST Analyzer"
+    assert finding.trace == [
+        "Tainted by request.args.get at line 4",
+        "Passed to execute() in service.py at line 5",
+        "Passed to sink_func() in helper.py at line 3",
+    ]
 
 
 @pytest.mark.parametrize(

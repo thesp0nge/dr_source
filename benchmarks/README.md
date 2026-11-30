@@ -97,6 +97,27 @@ and recall reached 58.33%. The development report records the Git base, source
 hashes, updated factory ruleset digest, and unchanged corpus digest. The audit's
 183 events and 51 finding payloads matched the preflight run. [Mission 03 working-tree measurement](precision/baselines/mission-03-working-tree.json)
 
+## Mission 04 development measurement
+
+Python visitors now record the current file together with the finding line
+when they emit evidence. For a recursive scan this is the callee file. The
+analyzer uses that location when constructing the finding and preserves the
+existing trace. Standalone visitors given only an AST still report line-only
+evidence.
+
+Only `cmd-import-argument` changed, from FN to TP. Its existing finding moved
+from `app.py:4` to the sink at `renderers.py:4`. There were no remaining
+unexpected findings or execution failures. The diagnostic audit retained all
+183 events and 51 findings. Its sole finding change moved the command injection
+from `inter_file_app.py:6` to `inter_file_utils.py:6`.
+
+Scanner still deduplicates by file, line, vulnerability type, and message.
+Multiple callers with matching keys now share a finding at the sink, with the
+first trace retained. Different files, lines, categories, and messages can
+still distinguish findings. Distinct operations on a single line with
+identical keys can still collide. Traces remain text, with the same existing
+caller and callee information. [Mission 04 working-tree measurement](precision/baselines/mission-04-working-tree.json)
+
 ## External evaluation
 
 Plan a held-out comparison with Semgrep Community Edition and Opengrep. Pin each engine, ruleset revision and digest, runtime, enabled modes, and configuration. Use identical labeled operations, category mappings, and source locations. Document tool-specific rule provenance, result normalization, and behavior that requires unavailable engine features. Keep unsupported categories and incomplete runs visible alongside results on the shared category subset.
