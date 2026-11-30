@@ -1,0 +1,217 @@
+# Python semantic characterization
+
+This corpus labels import providers, exported declarations, and call-site
+bindings independently of vulnerability detection. It supplies the acceptance
+controls for the first implementation work under [ADR 0006](../../docs/adr/0006-python-semantic-binding-evidence.md).
+The [Mission 01 investigation](../../docs/python-semantic-resolution-investigation.md)
+explains the legacy defects that motivated the controls. The existing
+24-case precision benchmark remains an independent check on detector behavior.
+
+From the checkout root in the project's configured Python environment:
+
+```sh
+python -m benchmarks.semantic.runner > semantic-report.json
+python -m benchmarks.semantic.runner --case collision-module-first --case collision-package-first
+```
+
+JSON goes to stdout and Scanner progress goes to stderr. Exit 0 means the
+selected measurement ran without unexpected execution errors, including when
+the run verified a declared fault. Exit 2 means setup or execution failed.
+Both outcomes are independent of semantic acceptance. A focused run has
+`measurement_scope: partial` and can succeed locally without passing full
+mission acceptance.
+The benchmark lives outside the distributed runtime package.
+
+## Ground truth and capability
+
+[Manifest version 2](manifest.json) uses unique stable IDs, the language,
+disjoint project-relative fixture directories, and these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `assumptions` | Import root, target Python semantics, environment, mutation limits, and invocation context. An unavailable argument or environmental fact is declared explicitly. |
+| `query` | Provider, exported member, or call. Includes the exact project-relative source span. Import queries also store the requested module and nullable member as labels checked against the actual import. Call queries carry no module or member hint. Lines are one-based and columns are zero-based UTF-8 byte offsets with an exclusive end. Provider/member spans designate the requesting import. |
+| `truth` | Independently labeled provider alternatives, exact identity when known, runtime rationale, and separate companion legacy-call truth. |
+| `expectation` | First mission whose capability is evaluated, expected decision and machine-readable reason, exact compatible alternatives when ambiguous, import-environment proof requirement, and separately labeled legacy claim assessment where applicable. |
+| `legacy_span` | Exact companion call to observe. Null when the fixture supplies no call. |
+| `fault`, `first_index` | Declared indexing experiment with fault location and stage, or first file in the forced order. |
+| `rationale`, `characteristics` | Case rationale and scenario tags. |
+
+Provider identity uses module, source path and module/package kind.
+Declaration identity uses source path, position, name, declaration kind and
+owner. The validator checks exact AST spans, import spelling, declarations,
+provider paths and expectation consistency. It rejects duplicate case IDs,
+duplicate JSON fields, symlinks, overlapping projects and paths outside the
+fixture tree. It inspects source structure for label integrity. It does not
+derive Python binding results.
+
+A collision under the ordinary fixture loader has a known runtime winner,
+the package. The initial model must retain both providers as ambiguous.
+Likewise, some excluded initializers have known runtime exports that the
+initial model must decline. Evolving support changes a capability
+expectation explicitly while preserving independent ground truth.
+
+### Case inventory
+
+| Query | Fixtures | Independent control |
+| --- | --- | --- |
+| Provider | `simple-provider` | Exact single module provider. |
+| Provider | `collision-module-first`, `collision-package-first` | Same provider set under opposite indexing orders. Runtime package precedence is separately labeled. |
+| Member | `same-name-member` | Exact exported declaration despite another module's same-name function. |
+| Member | `dotted-member`, `empty-initializer` | Exact leaf declarations through ordinary packages with a docstring or empty initializer. |
+| Member | `docstring-member`, `multiple-unique-members` | Optional module docstring and multiple distinct direct declarations leave exact exports. |
+| Member | `index-before-registration`, `index-after-partial-registration` | Known fixture declaration, incomplete evidence in both failure stages. |
+| Member | `external-singleton`, `missing-member` | Unknown external provider cannot justify a peer. An ordinary provider without the member supplies no export. |
+| Member | `repeated-declaration`, `provider-import`, `reexport` | Repeated or imported bindings fall outside the first model. |
+| Member | `initializer-effect`, `provider-class`, `provider-assignment` | Initialization effects require a decline even with a visible declaration. |
+| Member | `decorated`, `default-argument`, `annotation` | Definition-time constructs outside the initial subset. |
+| Member | `dynamic-attribute`, `namespace-package`, `relative-no-anchor` | Dynamic lookup and namespace layout are unsupported. An absent relative-import anchor leaves identity unknown. |
+| Call | `direct-call`, `aliased-call`, `local-dispatch` | Direct, aliased, and local definitions with exact targets under the fixture assumptions. |
+| Call | `shadow-before`, `shadow-after`, `import-after` | Reaching binding depends on order. The late import supplies no earlier callable. |
+| Call | `unsupported-effect`, `parameter-shadow`, `later-local-write` | Unknown intervening effects, invalidated global lookup basis, and a provably unbound local. |
+| Call | `same-line-calls` | Exact call span distinguishes two calls of the same name on one line. |
+| Call | `legacy-external-finding` | Unavailable external target, fabricated legacy edge, and observed downstream finding. |
+
+The initial proof subset excludes provider-side imports, so the positive
+fixtures use ordinary import-free declarations. In particular, the Mission 01
+provider importing `os` cannot serve as a must-justify control. A real package
+that imports dependencies from its initializer can remain unsupported.
+
+## Legacy adapter and injected failures
+
+Each case copies the validated static project into a disposable directory,
+uses a fresh Scanner and database, and loads only the shipped Python AST
+analyzer and the factory YAML. The harness never imports or executes fixture
+applications. Third-party plugins, local rule overlays, network services
+and AI are excluded.
+
+The adapter records committed Scanner diagnostics and findings at their
+original locations. A wrapper around the Python visitor's project attempt
+captures selected symbols omitted by diagnostics. Attempts are filtered by
+exact call span and retain detector category and recursive call stack. The
+category is observed during factory sink retrieval, and the stack wraps
+legacy simulated calls. Multiplicity is preserved, including repeated
+attempts with equal context and payload. A narrow call-visitor hook records
+the local table bypass when the marked call is outside the sink branch.
+It cannot turn a local table entry into a callable proof. No attempt at a
+marked span is unavailable, even when a bypass was observed.
+
+The harness reads retained module paths, registered declarations and private
+current-scan ledger sets as legacy state. A before-registration fault raises
+from the index hook before it delegates. An after-partial-registration fault
+raises inside symbol registration after the module context is populated and
+before the file is acknowledged. The normal Scanner/analyzer handlers must log
+the specific injected failure. The independent harness receipt records the
+observed stage and source file, confirmed trigger, absent or partial
+registration, completeness acknowledgment state, and actual index order. The report keeps these controls distinct from
+both ordinary completion and unexpected errors. It verifies the missing
+acknowledgment and expected partial state. The collision controls force both
+orders in the indexing iterator and preserve declaration candidates. All
+patches exit with their case. Expected collision and namespace warnings are
+kept as warnings. The adapter surfaces logged or escaping execution errors
+and cannot detect all silent analyzer skips.
+
+## Semantic input contract and scoring
+
+The future production adapter receives only the static project snapshot,
+query kind, source span, and declared environment and invocation assumptions.
+It derives actual import and callable spelling, lexical scope, provenance and
+candidate facts from source and production indexes. The scorer and harness
+retain case IDs, ground truth, expected reasons, candidate labels and fault
+instructions outside that request. The legacy adapter observes retained module
+paths for import queries using the source import at the exact span. It supplies
+no inferred module hint for call queries.
+
+`score_semantic` accepts a schema 2 observation envelope. Each record binds
+the case ID to its full query identity and carries a decision, selected
+identity, provider for a justified member, discovered candidates, compatible
+alternatives, reason category, optional human detail, legacy assessment,
+coverage, and separately reported execution errors. Discovered candidates
+may include unrelated declarations. They have no bearing on binding
+correctness. Compatible alternatives must equal the labeled ambiguity set,
+the selected singleton for justification, or the empty set on these decline
+controls. Each list rejects duplicate identities and is normalized before
+comparison. Omitted observations are unavailable.
+
+Reason categories distinguish module collision, incomplete registration,
+unverified external providers, missing members, unsupported provider or
+package initialization, unsupported namespace layout, missing relative import
+anchors, and the call-site-specific declines. The scorer checks categories,
+leaving human-readable detail free. Budget exhaustion cannot satisfy an
+incomplete-registration or initialization control.
+
+Coverage tracks relevant indexing separately from the import environment.
+Justification, ambiguity and unbound proof require complete relevant indexing
+and established import-environment evidence where the query depends on it.
+Limitations are structured as informational, missing evidence, unsupported
+semantics, resource exhaustion or explicit proof blockers, with relevance
+recorded separately. Informational limitations and irrelevant evidence gaps
+leave proof eligible. Relevant blockers prevent a proof from satisfying the
+label. The scorer reports wrong identities separately from claims outside
+the proof boundary. A missing proof by itself supplies no evidence that a
+runtime target is wrong.
+
+### Full and focused results
+
+Full acceptance validates the checked-in manifest and fixture digest against
+the pinned corpus identity, compares the exact case population and labels,
+and requires an independent harness receipt for every case. Both collision
+orders, both fault controls, all six M03.2 positives, and all deferred cases
+must be accounted for. Missing observations cannot satisfy an active label.
+Deferred M04 cases contribute no active expectations, and a justified claim
+on those call sites blocks M03.2 acceptance. Focused tests and runs can
+produce `local_result: pass` with `acceptance: partial`.
+
+A fault control requires matching harness evidence for the actual trigger,
+stage, file, registration state and absent acknowledgment. The semantic
+decision must independently decline with `incomplete_registration` and
+incomplete indexing coverage. A semantic self-report cannot establish an
+injection. Execution events from both channels are coalesced per case by
+stage, file and injection status. Unexpected errors take precedence and
+produce `invalid_execution` even without semantic observations. A valid
+full legacy run reports `unavailable` because the current engine has no
+ADR 0006 resolver. The runner never translates legacy `resolved` into a
+semantic claim.
+
+### Metrics
+
+- Labeled cases include deferred cases. Coverage is correctly justified
+  active positives divided by all active positives. The must-justify counts
+  partition that denominator.
+- Exact-identity accuracy divides accepted justified claims by all justified
+  claims. An exported-member claim needs the exact provider and declaration.
+  Zero claims yields null.
+- Ambiguous-set accuracy divides exact compatible sets by active ambiguity
+  labels. Sets are independent of candidate ordering.
+- Unknown, unsupported and unavailable reasons are counted separately.
+  Execution failure counts are per case, and execution event counts use the
+  coalesced identities above.
+- Legacy attempt counts are keyed by validated case IDs. Wrong, correct and
+  undetermined describe selections per detector attempt, and name-based
+  selections overlap those counts. Multiple detector passes are repeated
+  observations of a call and do not measure independent call-site accuracy.
+
+M03.2 requires all active labels, zero incorrect justified claims, zero
+justified M04 call targets, and zero unexpected execution failures. Keep the
+precision gate and resolution audit independent. M04 activates the call
+controls and their legacy claim assessments.
+
+## Historical measurement
+
+The original [schema 1 report](baselines/legacy-0.173.0.json) is preserved
+byte-for-byte with SHA-256
+`5de4608ccb45147ecd8a9b7621791dc6ad917be1861c4eac734bcdc4f411383d`.
+The [schema 2 report](baselines/legacy-0.173.0-schema-2.json) was regenerated
+from the same engine. Its corpus identity changed with the schema 2 labels
+and source-only call queries. Each row now includes the independent harness
+receipt. Call rows omit retained-module hints. Semantic summaries include
+scope, coverage-boundary counts, and separate validity states. The report
+hashes identify different contracts and cannot be compared as determinism
+checks. The legacy selections, structured diagnostics, finding payloads and
+execution classifications remain comparable.
+
+Each report records the engine commit and worktree digest, versions, corpus
+and factory-rule digests, and analyzer configuration. Fixed Python hash
+seed, normalized paths and deterministic ordering make equivalent runs
+reproducible. The reports characterize legacy behavior. Future implementations
+must satisfy the independent manifest expectations.

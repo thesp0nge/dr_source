@@ -256,3 +256,10 @@ beyond the corpus.
 Plan a held-out comparison with Semgrep Community Edition and Opengrep. Pin each engine, ruleset revision and digest, runtime, enabled modes, and configuration. Use identical labeled operations, category mappings, and source locations. Document tool-specific rule provenance, result normalization, and behavior that requires unavailable engine features. Keep unsupported categories and incomplete runs visible alongside results on the shared category subset.
 
 Evaluate OWASP Benchmark separately as an external corpus. Pin the suite and expected-results revision, check language and CWE overlap, and define an adapter from suite labels to the benchmark's scoring unit before comparing results. Preserve the suite's published expected outcomes and review the licenses of the engines, rulesets, and fixtures before running or redistributing evaluation materials. No external engines were installed or run for this mission. The 24-case corpus is deliberately small and has balanced classes for development. Its aggregate precision depends on that mix.
+
+## Python semantic characterization
+
+The separate [semantic corpus](semantic/README.md) measures binding decisions
+and legacy resolution observations. Its M03.2 provider and exported-member
+controls are specified independently of the production resolver. It leaves
+the 24-case vulnerability benchmark and its regression gate intact.

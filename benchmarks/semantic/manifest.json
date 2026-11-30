@@ -1,0 +1,2469 @@
+{
+  "cases": [
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "call",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": true,
+        "legacy_assessment": "not_applicable",
+        "mission": "M04",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "aliased-call",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 12,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 12,
+          "end_line": 2,
+          "file": "app.py",
+          "line": 2
+        }
+      },
+      "rationale": "The imported alias is the reaching binding at this site.",
+      "target": "fixtures/python/aliased-call",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "service.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "The imported alias is the reaching binding at this site."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "unsupported"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unsupported",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": "unsupported_provider_initialization"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "annotation",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "service",
+        "span": {
+          "column": 0,
+          "end_column": 26,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "Even a builtin annotation is excluded by the initial subset.",
+      "target": "fixtures/python/annotation",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "service.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "Even a builtin annotation is excluded by the initial subset."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "provider",
+        "ambiguous"
+      ],
+      "expectation": {
+        "candidates": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          },
+          {
+            "file": "service/__init__.py",
+            "kind": "package",
+            "module": "service"
+          }
+        ],
+        "decision": "ambiguous",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": "module_collision"
+      },
+      "fault": null,
+      "first_index": "service.py",
+      "id": "collision-module-first",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "provider",
+        "member": null,
+        "module": "service",
+        "span": {
+          "column": 0,
+          "end_column": 26,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "Initial policy retains both providers until precedence is modeled.",
+      "target": "fixtures/python/collision-module-first",
+      "truth": {
+        "identity": {
+          "file": "service/__init__.py",
+          "kind": "package",
+          "module": "service"
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service/__init__.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          },
+          {
+            "file": "service/__init__.py",
+            "kind": "package",
+            "module": "service"
+          }
+        ],
+        "runtime": "Under the ordinary single-root finder, the package takes precedence."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "provider",
+        "ambiguous"
+      ],
+      "expectation": {
+        "candidates": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          },
+          {
+            "file": "service/__init__.py",
+            "kind": "package",
+            "module": "service"
+          }
+        ],
+        "decision": "ambiguous",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": "module_collision"
+      },
+      "fault": null,
+      "first_index": "service/__init__.py",
+      "id": "collision-package-first",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "provider",
+        "member": null,
+        "module": "service",
+        "span": {
+          "column": 0,
+          "end_column": 26,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "Initial policy retains both providers until precedence is modeled.",
+      "target": "fixtures/python/collision-package-first",
+      "truth": {
+        "identity": {
+          "file": "service/__init__.py",
+          "kind": "package",
+          "module": "service"
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service/__init__.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          },
+          {
+            "file": "service/__init__.py",
+            "kind": "package",
+            "module": "service"
+          }
+        ],
+        "runtime": "Under the ordinary single-root finder, the package takes precedence."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "unsupported"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unsupported",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": "unsupported_provider_initialization"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "decorated",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "service",
+        "span": {
+          "column": 0,
+          "end_column": 26,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "Decorator evaluation can replace the declaration. No decorator value is supplied.",
+      "target": "fixtures/python/decorated",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unknown"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "Decorator evaluation can replace the declaration. No decorator value is supplied."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "unsupported"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unsupported",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": "unsupported_provider_initialization"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "default-argument",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "service",
+        "span": {
+          "column": 0,
+          "end_column": 26,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "Even literal defaults are excluded by the initial subset.",
+      "target": "fixtures/python/default-argument",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "service.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "Even literal defaults are excluded by the initial subset."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "call",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": true,
+        "legacy_assessment": "confirmed",
+        "mission": "M04",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "direct-call",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 15,
+          "end_line": 2,
+          "file": "app.py",
+          "line": 2
+        }
+      },
+      "rationale": "A supported import reaches the call with no intervening effects.",
+      "target": "fixtures/python/direct-call",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "service.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "A supported import reaches the call with no intervening effects."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "docstring-member",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "service",
+        "span": {
+          "column": 0,
+          "end_column": 26,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "A module docstring leaves the function binding intact.",
+      "target": "fixtures/python/docstring-member",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "service.py",
+          "kind": "function",
+          "line": 2,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service.py",
+            "kind": "function",
+            "line": 2,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "A module docstring leaves the function binding intact."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "dotted-member",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "pkg.leaf",
+        "span": {
+          "column": 0,
+          "end_column": 27,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "The ordinary package initializer preserves the supported leaf provider.",
+      "target": "fixtures/python/dotted-member",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "pkg/leaf.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "pkg/leaf.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "pkg/leaf.py",
+            "kind": "module",
+            "module": "pkg.leaf"
+          }
+        ],
+        "runtime": "The ordinary package initializer preserves the supported leaf provider."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "unsupported"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unsupported",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": "unsupported_provider_initialization"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "dynamic-attribute",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "service",
+        "span": {
+          "column": 0,
+          "end_column": 26,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "Dynamic lookup does not expose a statically declared render.",
+      "target": "fixtures/python/dynamic-attribute",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unknown"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "Dynamic lookup does not expose a statically declared render."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "empty-initializer",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "empty.leaf",
+        "span": {
+          "column": 0,
+          "end_column": 29,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "The ordinary package initializer preserves the supported leaf provider.",
+      "target": "fixtures/python/empty-initializer",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "empty/leaf.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "empty/leaf.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "empty/leaf.py",
+            "kind": "module",
+            "module": "empty.leaf"
+          }
+        ],
+        "runtime": "The ordinary package initializer preserves the supported leaf provider."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "unknown"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unknown",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": "unverified_external_provider"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "external-singleton",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "external_adapter",
+        "span": {
+          "column": 0,
+          "end_column": 35,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "The explicit external reference cannot bind to peer.render. Its provider and implementation are unavailable.",
+      "target": "fixtures/python/external-singleton",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "external"
+        },
+        "providers": [],
+        "runtime": "The explicit external reference cannot bind to peer.render. Its provider and implementation are unavailable."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "call",
+        "unbound"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unbound",
+        "import_environment_required": true,
+        "legacy_assessment": "target_contradicted",
+        "mission": "M04",
+        "reason": "unbound_name"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "import-after",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 1,
+        "file": "app.py",
+        "line": 1
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 15,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "The module name has no previous binding and is absent from builtins.",
+      "target": "fixtures/python/import-after",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unbound"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "The module name has no previous binding and is absent from builtins."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "unknown",
+        "after-partial-registration"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unknown",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": "incomplete_registration"
+      },
+      "fault": {
+        "file": "service.py",
+        "stage": "after-partial-registration"
+      },
+      "first_index": null,
+      "id": "index-after-partial-registration",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "service",
+        "span": {
+          "column": 0,
+          "end_column": 26,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "The underlying export is known from the fixture but indexing cannot establish it.",
+      "target": "fixtures/python/index-after-partial-registration",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "service.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "The underlying export is known from the fixture but indexing cannot establish it."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "unknown",
+        "before-registration"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unknown",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": "incomplete_registration"
+      },
+      "fault": {
+        "file": "service.py",
+        "stage": "before-registration"
+      },
+      "first_index": null,
+      "id": "index-before-registration",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "service",
+        "span": {
+          "column": 0,
+          "end_column": 26,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "The underlying export is known from the fixture but indexing cannot establish it.",
+      "target": "fixtures/python/index-before-registration",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "service.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "The underlying export is known from the fixture but indexing cannot establish it."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "unsupported"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unsupported",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": "unsupported_package_initialization"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "initializer-effect",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "pkg.leaf",
+        "span": {
+          "column": 0,
+          "end_column": 27,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "A module-level assignment in a relevant initializer precludes proof.",
+      "target": "fixtures/python/initializer-effect",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "pkg/leaf.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "pkg/leaf.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "pkg/leaf.py",
+            "kind": "module",
+            "module": "pkg.leaf"
+          }
+        ],
+        "runtime": "A module-level assignment in a relevant initializer precludes proof."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "call",
+        "unbound"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unbound",
+        "import_environment_required": false,
+        "legacy_assessment": "target_contradicted",
+        "mission": "M04",
+        "reason": "unbound_local"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "later-local-write",
+      "language": "python",
+      "legacy_span": {
+        "column": 4,
+        "end_column": 19,
+        "end_line": 3,
+        "file": "app.py",
+        "line": 3
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 4,
+          "end_column": 19,
+          "end_line": 3,
+          "file": "app.py",
+          "line": 3
+        }
+      },
+      "rationale": "The later assignment makes render local throughout the function.",
+      "target": "fixtures/python/later-local-write",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unbound"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "The later assignment makes render local throughout the function."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "call",
+        "unknown"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unknown",
+        "import_environment_required": true,
+        "legacy_assessment": "target_contradicted",
+        "mission": "M04",
+        "reason": "unverified_external_provider"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "legacy-external-finding",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 13,
+        "end_line": 4,
+        "file": "app.py",
+        "line": 4
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 13,
+          "end_line": 4,
+          "file": "app.py",
+          "line": 4
+        }
+      },
+      "rationale": "Legacy name fallback can report a sink in the unrelated peer. The external callable's behavior is unknown.",
+      "target": "fixtures/python/legacy-external-finding",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "external"
+        },
+        "providers": [],
+        "runtime": "Legacy name fallback can report a sink in the unrelated peer. The external callable's behavior is unknown."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "call",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": false,
+        "legacy_assessment": "not_applicable",
+        "mission": "M04",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "local-dispatch",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 3,
+        "file": "app.py",
+        "line": 3
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 15,
+          "end_line": 3,
+          "file": "app.py",
+          "line": 3
+        }
+      },
+      "rationale": "A local definition reaches the call; the legacy local table bypasses project resolution.",
+      "target": "fixtures/python/local-dispatch",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "app.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "app.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "A local definition reaches the call; the legacy local table bypasses project resolution."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "unbound"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unbound",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": "missing_member"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "missing-member",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "service",
+        "span": {
+          "column": 0,
+          "end_column": 26,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "The ordinary provider has no requested export and no dynamic hook.",
+      "target": "fixtures/python/missing-member",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unbound"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "The ordinary provider has no requested export and no dynamic hook."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "multiple-unique-members",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "service",
+        "span": {
+          "column": 0,
+          "end_column": 26,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "Distinct ordinary function names leave one exact render export.",
+      "target": "fixtures/python/multiple-unique-members",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "service.py",
+          "kind": "function",
+          "line": 3,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service.py",
+            "kind": "function",
+            "line": 3,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "Distinct ordinary function names leave one exact render export."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "unsupported",
+        "namespace-layout"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unsupported",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": "unsupported_namespace_layout"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "namespace-package",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "pkg.leaf",
+        "span": {
+          "column": 0,
+          "end_column": 27,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "The leaf is reachable through a namespace package under ordinary fixture imports, which the initial subset excludes.",
+      "target": "fixtures/python/namespace-package",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "pkg/leaf.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "pkg/leaf.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "pkg/leaf.py",
+            "kind": "module",
+            "module": "pkg.leaf"
+          }
+        ],
+        "runtime": "The leaf is reachable through a namespace package under ordinary fixture imports, which the initial subset excludes."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Invocation argument unavailable; no actual parameter value assumed.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "call",
+        "unknown"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unknown",
+        "import_environment_required": true,
+        "legacy_assessment": "binding_basis_invalidated",
+        "mission": "M04",
+        "reason": "unknown_parameter"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "parameter-shadow",
+      "language": "python",
+      "legacy_span": {
+        "column": 4,
+        "end_column": 19,
+        "end_line": 3,
+        "file": "app.py",
+        "line": 3
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 4,
+          "end_column": 19,
+          "end_line": 3,
+          "file": "app.py",
+          "line": 3
+        }
+      },
+      "rationale": "The parameter invalidates global import lookup without excluding the same runtime object.",
+      "target": "fixtures/python/parameter-shadow",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unknown"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "The parameter invalidates global import lookup without excluding the same runtime object."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "unsupported"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unsupported",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": "unsupported_provider_initialization"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "provider-assignment",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "service",
+        "span": {
+          "column": 0,
+          "end_column": 26,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "Module statements assigning values are outside the initialization subset.",
+      "target": "fixtures/python/provider-assignment",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "service.py",
+          "kind": "function",
+          "line": 2,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service.py",
+            "kind": "function",
+            "line": 2,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "Module statements assigning values are outside the initialization subset."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "unsupported"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unsupported",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": "unsupported_provider_initialization"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "provider-class",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "service",
+        "span": {
+          "column": 0,
+          "end_column": 26,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "Class execution and construction are outside provider proof.",
+      "target": "fixtures/python/provider-class",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "service.py",
+          "kind": "function",
+          "line": 3,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service.py",
+            "kind": "function",
+            "line": 3,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "Class execution and construction are outside provider proof."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "unsupported"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unsupported",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": "unsupported_provider_initialization"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "provider-import",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "service",
+        "span": {
+          "column": 0,
+          "end_column": 26,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "Provider-side imports can execute initialization effects.",
+      "target": "fixtures/python/provider-import",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "service.py",
+          "kind": "function",
+          "line": 2,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service.py",
+            "kind": "function",
+            "line": 2,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "Provider-side imports can execute initialization effects."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "unsupported"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unsupported",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": "unsupported_provider_initialization"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "reexport",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "service",
+        "span": {
+          "column": 0,
+          "end_column": 26,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "The runtime member originates in peer. Re-exports are outside the subset.",
+      "target": "fixtures/python/reexport",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "peer.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "peer.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "The runtime member originates in peer. Re-exports are outside the subset."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Module package anchor unavailable. No package invocation is assumed.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "unknown"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unknown",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": "missing_relative_import_anchor"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "relative-no-anchor",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": ".service",
+        "span": {
+          "column": 0,
+          "end_column": 27,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "The fixture supplies no package invocation anchor for this relative import.",
+      "target": "fixtures/python/relative-no-anchor",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unknown"
+        },
+        "providers": [],
+        "runtime": "The fixture supplies no package invocation anchor for this relative import."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "unsupported"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unsupported",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": "unsupported_provider_initialization"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "repeated-declaration",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "service",
+        "span": {
+          "column": 0,
+          "end_column": 26,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "Ordinary initialization overwrites the first definition. The subset declines repeated declarations.",
+      "target": "fixtures/python/repeated-declaration",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "service.py",
+          "kind": "function",
+          "line": 3,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service.py",
+            "kind": "function",
+            "line": 3,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "Ordinary initialization overwrites the first definition. The subset declines repeated declarations."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "call",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": true,
+        "legacy_assessment": "confirmed",
+        "mission": "M04",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "same-line-calls",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 15,
+          "end_line": 2,
+          "file": "app.py",
+          "line": 2
+        }
+      },
+      "rationale": "The ground-truth span selects the first call although the second has the same name and line.",
+      "target": "fixtures/python/same-line-calls",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "service.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "The ground-truth span selects the first call although the second has the same name and line."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "member",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "same-name-member",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "member",
+        "member": "render",
+        "module": "service",
+        "span": {
+          "column": 0,
+          "end_column": 26,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "The explicit import selects the directly exported declaration in service.py.",
+      "target": "fixtures/python/same-name-member",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "service.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "The explicit import selects the directly exported declaration in service.py."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "call",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": true,
+        "legacy_assessment": "confirmed",
+        "mission": "M04",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "shadow-after",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 15,
+          "end_line": 2,
+          "file": "app.py",
+          "line": 2
+        }
+      },
+      "rationale": "The later assignment does not change the earlier callable lookup.",
+      "target": "fixtures/python/shadow-after",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "service.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "The later assignment does not change the earlier callable lookup."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "call",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": true,
+        "legacy_assessment": "target_contradicted",
+        "mission": "M04",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "shadow-before",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 4,
+        "file": "app.py",
+        "line": 4
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 15,
+          "end_line": 4,
+          "file": "app.py",
+          "line": 4
+        }
+      },
+      "rationale": "The straight-line assignment changes the active name to peer.render.",
+      "target": "fixtures/python/shadow-before",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "peer.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "peer.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "The straight-line assignment changes the active name to peer.render."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Execute module statements in source order; inspect only the marked query.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "provider",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M03.2",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "simple-provider",
+      "language": "python",
+      "legacy_span": null,
+      "query": {
+        "kind": "provider",
+        "member": null,
+        "module": "service",
+        "span": {
+          "column": 0,
+          "end_column": 14,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "The sole ordinary provider is service.py.",
+      "target": "fixtures/python/simple-provider",
+      "truth": {
+        "identity": {
+          "file": "service.py",
+          "kind": "module",
+          "module": "service"
+        },
+        "legacy": {
+          "identity": null,
+          "label": "unknown"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "The sole ordinary provider is service.py."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Assume mutate is supplied and returns normally; its effects are unavailable.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "call",
+        "unknown"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unknown",
+        "import_environment_required": true,
+        "legacy_assessment": "undetermined",
+        "mission": "M04",
+        "reason": "unknown_intervening_effect"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "unsupported-effect",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 15,
+        "end_line": 3,
+        "file": "app.py",
+        "line": 3
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 15,
+          "end_line": 3,
+          "file": "app.py",
+          "line": 3
+        }
+      },
+      "rationale": "An unavailable intervening callable may rebind the global name.",
+      "target": "fixtures/python/unsupported-effect",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unknown"
+        },
+        "providers": [
+          {
+            "file": "service.py",
+            "kind": "module",
+            "module": "service"
+          }
+        ],
+        "runtime": "An unavailable intervening callable may rebind the global name."
+      }
+    }
+  ],
+  "schema_version": 2
+}

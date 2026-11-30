@@ -1,0 +1,320 @@
+"""Characterize real legacy Python resolution without executing fixture code."""
+
+import argparse
+import ast
+import hashlib
+import importlib.metadata
+import json
+import logging
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+import dr_source.core.scanner as driver
+from benchmarks.precision.manifest import corpus_digest, project_files
+from benchmarks.precision.runner import (DEPENDENCIES, HASH_SEED, ROOT, RULES, ScanWarnings,
+                                         git, serialized_finding)
+from dr_source.core.knowledge_base import KnowledgeBaseLoader
+from dr_source.core.project_index import ProjectIndex
+from dr_source.plugins.python.plugin import PythonAstAnalyzer
+from dr_source.plugins.python.taint_visitor import PythonTaintVisitor
+
+from .manifest import MANIFEST, identity_key, load_manifest, span_for, validate_span
+from .scoring import SCHEMA_VERSION, score_legacy, score_semantic, verify_controls
+
+ANALYZERS = {"python_ast": "dr_source.plugins.python.plugin:PythonAstAnalyzer"}
+
+
+def adapter_request(case, project):
+    """Expose only source location, query intent and environment assumptions."""
+    query = case["query"]
+    return {"project": project, "kind": query["kind"], "span": dict(query["span"]),
+            "assumptions": dict(case["assumptions"])}
+
+
+def source_module(request):
+    if request["kind"] == "call":
+        return None
+    span = request["span"]
+    file = span["file"]
+    tree = ast.parse((request["project"] / file).read_bytes())
+    node = validate_span(span, {file: tree}, (ast.Import, ast.ImportFrom))
+    return "." * node.level + (node.module or "") if isinstance(node, ast.ImportFrom) else node.names[0].name
+
+
+def observe_case(case, fixture, temporary):
+    """Each wrapper delegates to the existing Scanner or visitor."""
+    target = temporary.resolve() / "project"
+    shutil.copytree(fixture, target)
+    database = target.parent / "db"
+    queried_module = source_module(adapter_request(case, target))
+    fault = case["fault"]
+    attempts, bypasses, errors, stack, index_order = [], [], [], [], []
+    injected = []
+    category = None
+    logs = ScanWarnings()
+    logger = logging.getLogger("dr_source")
+
+    original_attempt = PythonTaintVisitor._resolve_project_attempt
+    original_simulate = PythonTaintVisitor._simulate_call
+    original_visit = PythonTaintVisitor.visit_Call
+    original_index = PythonAstAnalyzer.index
+    original_register = ProjectIndex.register_function
+    original_sinks = KnowledgeBaseLoader.get_lang_ast_sinks
+
+    def relative(path):
+        return Path(path).resolve().relative_to(target).as_posix()
+
+    def normalize(message):
+        return message.replace(str(target), "<project>").replace(str(database), "<database>").replace(
+            str(ROOT), "<checkout>")
+
+    def identity(symbol):
+        if symbol is None:
+            return None
+        line, column = symbol.declaration_position
+        return dict(file=relative(symbol.file_path), name=symbol.name, kind="function",
+                    owner=symbol.owner, line=line, column=column)
+
+    def site(visitor, node):
+        return span_for(relative(visitor.current_file), node)
+
+    def context():
+        return {"detector": category, "invocations": list(stack)}
+
+    def sinks(loader, vuln_type, language):
+        nonlocal category
+        category = vuln_type
+        return original_sinks(loader, vuln_type, language)
+
+    def attempt(visitor, node):
+        result, origin = original_attempt(visitor, node)
+        span = site(visitor, node)
+        if span == case["legacy_span"]:
+            attempts.append({
+                "span": span, "context": context(), "status": result.status.value,
+                "reason": result.reason.value, "origin": origin.value,
+                "candidates": [identity(symbol) for symbol in result.candidates],
+                "selected": identity(result.symbol),
+            })
+        return result, origin
+
+    def simulate(visitor, node, *args, **kwargs):
+        stack.append(site(visitor, node))
+        try:
+            return original_simulate(visitor, node, *args, **kwargs)
+        finally:
+            stack.pop()
+
+    def visit(visitor, node):
+        if (visitor.project_index is not None and visitor.current_file is not None
+                and site(visitor, node) == case["legacy_span"]):
+            name = visitor._get_full_call_name(node)
+            declaration = visitor.functions.get(name)
+            if declaration is not None and not any(
+                    name == sink or name.endswith("." + sink) for sink in visitor.sinks):
+                bypasses.append({"span": site(visitor, node), "context": context(),
+                                 "name": name, "declaration_position": [
+                                     declaration.lineno, declaration.col_offset]})
+        return original_visit(visitor, node)
+
+    def inject(stage):
+        injected.append({"stage": stage, "file": fault["file"], "injected": True,
+                         "reason": f"declared semantic fault: {stage}"})
+        raise OSError(injected[-1]["reason"])
+
+    def index(plugin, path, project_index):
+        file = relative(path)
+        index_order.append(file)
+        if fault and fault["file"] == file and fault["stage"] == "before-registration":
+            inject(fault["stage"])
+        return original_index(plugin, path, project_index)
+
+    def register(project_index, name, path, *args, **kwargs):
+        if fault and fault["file"] == relative(path) and fault["stage"] == "after-partial-registration":
+            inject(fault["stage"])
+        return original_register(project_index, name, path, *args, **kwargs)
+
+    def ordered(iterable, *args, **kwargs):
+        if kwargs.get("desc") == "Indexing project":
+            iterable = sorted(iterable, key=lambda path: (relative(path) != case["first_index"], relative(path)))
+        return tqdm(iterable, *args, **kwargs)
+
+    tqdm = driver.tqdm
+    entries = [importlib.metadata.EntryPoint(name=name, value=value, group="dr_source.plugins")
+               for name, value in ANALYZERS.items()]
+    result = scanner = None
+    logger.addHandler(logs)
+    try:
+        with patch.dict(os.environ, {"DR_SOURCE_DB_DIRECTORY": str(database)}), \
+                patch.object(driver.importlib.metadata, "entry_points", return_value=entries), \
+                patch.object(KnowledgeBaseLoader, "_get_default_search_paths", return_value=[str(RULES)]), \
+                patch.object(KnowledgeBaseLoader, "get_lang_ast_sinks", sinks), \
+                patch.object(PythonTaintVisitor, "_resolve_project_attempt", attempt), \
+                patch.object(PythonTaintVisitor, "_simulate_call", simulate), \
+                patch.object(PythonTaintVisitor, "visit_Call", visit), \
+                patch.object(PythonAstAnalyzer, "index", index), \
+                patch.object(ProjectIndex, "register_function", register), \
+                patch.object(driver, "tqdm", ordered):
+            scanner = driver.Scanner(str(target), timeout=10)
+            result = scanner.scan()
+    except Exception as error:
+        errors.append({"stage": "scan", "file": None, "reason": normalize(f"{type(error).__name__}: {error}"),
+                       "injected": False})
+    finally:
+        logger.removeHandler(logs)
+
+    findings = []
+    diagnostics = []
+    registered = {"retained_module_file": None, "declarations": [],
+                  "expected_files": [], "acknowledged_files": [], "successful_files": []}
+    warnings = [normalize(message) for message in logs.resolution_warnings]
+    if result is not None:
+        if result.metrics.files_selected != len(project_files(fixture)):
+            errors.append({"stage": "selection", "file": None,
+                           "reason": "scanner selected a different fixture file count", "injected": False})
+        findings = [serialized_finding(finding, target) for finding in result.findings]
+        for event in result.diagnostics:
+            span = dict(file=relative(event.file_path), line=event.line, column=event.column,
+                        end_line=event.end_line, end_column=event.end_column)
+            if span == case["legacy_span"]:
+                diagnostics.append({"span": span, "call": event.call_name, "status": event.status.value,
+                                    "reason": event.reason.value, "origin": event.origin.value,
+                                    "candidates": [identity(symbol) for symbol in event.candidates]})
+        plugins = scanner.extension_map.get(".py", [])
+        if len(plugins) == 1:
+            plugin = plugins[0]
+            ledger = scanner.analysis_context._indexing
+            for key, field in (("expected_files", ledger._expected), ("acknowledged_files", ledger._registered),
+                               ("successful_files", ledger._succeeded)):
+                registered[key] = sorted(relative(path) for path in field.get(id(plugin), ()))
+            if plugin.python_context is not None:
+                retained = plugin.python_context.target_file(queried_module) if queried_module else None
+                registered["retained_module_file"] = relative(retained) if retained else None
+        else:
+            errors.append({"stage": "setup", "file": None, "reason": "expected one Python AST plugin",
+                           "injected": False})
+        registered["declarations"] = sorted(map(identity, scanner.project_index.functions), key=identity_key)
+
+    for failure in logs.failures:
+        message = failure["message"]
+        if case["first_index"] is not None and message.startswith("Ambiguous Python module "):
+            warnings.append(normalize(message))
+        elif ("namespace-layout" in case["characteristics"] and failure["kind"] == "engine_warning"
+              and message == f"Could not derive Python module for {target / (queried_module.replace('.', '/') + '.py')}"):
+            warnings.append(normalize(message))
+        elif (len(injected) == 1 and message.endswith(injected[0]["reason"])
+              and str(target / fault["file"]) in message
+              and message.startswith(("Error indexing Python file ", "Indexing failed for Python AST Analyzer "))):
+            errors.append({**injected[0], "reason": normalize(message)})
+        else:
+            errors.append({"stage": failure["kind"], "file": None, "reason": normalize(message),
+                           "injected": False})
+
+    injected_count = sum(error["injected"] for error in errors)
+    fault_evidence = None
+    if fault is not None:
+        retained = registered["retained_module_file"]
+        declared = any(item["file"] == fault["file"] for item in registered["declarations"])
+        registration = "other" if declared else ("absent" if retained is None else
+                                                  "partial" if retained == fault["file"] else "other")
+        fault_evidence = {**fault, "triggered": len(injected) == 1 and injected_count == 1,
+                          "registration": registration,
+                          "acknowledged": fault["file"] in registered["acknowledged_files"]}
+    receipt = {"errors": errors, "fault": fault_evidence, "index_order": index_order}
+    if not verify_controls(case, receipt):
+        errors.append({"stage": "control", "file": None, "reason": "declared indexing control did not hold",
+                       "injected": False})
+    errors.sort(key=identity_key)
+    return {
+        "id": case["id"], "query": case["query"], "assumptions": case["assumptions"],
+        "truth": case["truth"], "expectation": case["expectation"],
+        "control": {"fault": fault, "first_index": case["first_index"], "index_order": index_order},
+        "execution": "error" if any(not error["injected"] for error in errors) else
+        "expected_index_failure" if injected_count else "completed",
+        "execution_errors": errors,
+        "harness_evidence": receipt,
+        "legacy": {"span": case["legacy_span"], "attempts": sorted(attempts, key=identity_key),
+                   "bypasses": sorted(bypasses, key=identity_key),
+                   "unavailable_reason": None if attempts else "no_attempt_at_span" if case["legacy_span"]
+                   else "no_legacy_call_labeled",
+                   "diagnostics": diagnostics, "index_facts": registered, "warnings": sorted(warnings)},
+        "findings": sorted(findings, key=identity_key),
+    }
+
+
+def engine_digest():
+    digest = hashlib.sha256()
+    tracked_and_new = git("ls-files", "--cached", "--others", "--exclude-standard", "--",
+                          "dr_source", "pyproject.toml").splitlines()
+    for name in sorted(set(tracked_and_new)):
+        path = ROOT / name
+        digest.update(name.encode("utf-8") + b"\0" +
+                      (hashlib.sha256(path.read_bytes()).digest() if path.is_file() else b"missing"))
+    return digest.hexdigest()
+
+
+def run(case_ids):
+    cases = load_manifest(MANIFEST)
+    if len(case_ids) != len(set(case_ids)):
+        raise ValueError("duplicate case selection")
+    missing = set(case_ids) - {case["id"] for case in cases}
+    if missing:
+        raise ValueError(f"unknown case IDs: {', '.join(sorted(missing))}")
+    if RULES != ROOT / "dr_source/config/knowledge_base.yaml" or not RULES.is_file():
+        raise ValueError("run against the checkout's DRSource source and factory rules")
+    selected = [case for case in cases if not case_ids or case["id"] in case_ids]
+    digest = corpus_digest(cases, MANIFEST)
+    with tempfile.TemporaryDirectory(prefix="drsource-semantic-") as directory:
+        results = [observe_case(case, MANIFEST.parent / case["target"], Path(directory) / case["id"])
+                   for case in selected]
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "measurement": "legacy_characterization",
+        "execution_valid": all(row["execution"] != "error" for row in results),
+        "execution_counts": {status: sum(row["execution"] == status for row in results)
+                             for status in ("completed", "expected_index_failure", "error")},
+        "metadata": {
+            "version": importlib.metadata.version("dr_source"), "commit": git("rev-parse", "HEAD"),
+            "engine_worktree_modified": bool(git("status", "--porcelain", "--untracked-files=all",
+                                                  "--", "dr_source", "pyproject.toml")),
+            "engine_sha256": engine_digest(), "python": platform.python_version(),
+            "platform": f"{platform.system()} {platform.machine()}",
+            "dependencies": {name: importlib.metadata.version(name) for name in DEPENDENCIES},
+            "corpus_sha256": digest, "full_corpus": len(cases) == len(selected),
+            "analyzers": ANALYZERS, "ruleset": "factory",
+            "ruleset_sha256": hashlib.sha256(RULES.read_bytes()).hexdigest(),
+            "python_hash_seed": HASH_SEED,
+        },
+        "legacy_metrics": score_legacy(selected, results),
+        "semantic": score_semantic(
+            selected, {"schema_version": SCHEMA_VERSION, "observations": []}, "M03.2",
+            execution={"corpus_sha256": digest, "cases": {row["id"]: row["harness_evidence"] for row in results}},
+        ),
+        "cases": results,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--case", action="append", default=[], help="Run only this case ID (repeatable)")
+    args = parser.parse_args()
+    if os.environ.get("PYTHONHASHSEED") != HASH_SEED:
+        os.execve(sys.executable, [sys.executable, "-m", "benchmarks.semantic.runner", *sys.argv[1:]],
+                  {**os.environ, "PYTHONHASHSEED": HASH_SEED})
+    try:
+        report = run(args.case)
+    except (OSError, ValueError, importlib.metadata.PackageNotFoundError, subprocess.SubprocessError) as error:
+        print(f"Semantic benchmark infrastructure error: {error}", file=sys.stderr)
+        return 2
+    print(json.dumps(report, indent=2, sort_keys=True))
+    return 0 if report["execution_valid"] else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
