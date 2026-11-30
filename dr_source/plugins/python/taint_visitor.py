@@ -153,6 +153,12 @@ class PythonTaintVisitor(ast.NodeVisitor):
         if kind == "source":
             self.set_tainted(path, {"source": name, "trace": [f"Tainted by {name} at line {line}"]}); return
 
+        if self.evaluate_inline_sources and isinstance(value_node, ast.Call):
+            evidence = self._expression_taint(value_node)
+            if evidence and evidence.get("html_escaped"):
+                self.set_tainted(path, {**evidence, "trace": evidence["trace"] + [f"Propagated to {path} at line {line}"]})
+                return
+
         const_val = self._resolve_value(value_node)
         if const_val is not None:
             self.set_constant(path, const_val); self.clear_taint(path); return
@@ -161,7 +167,7 @@ class PythonTaintVisitor(ast.NodeVisitor):
         for identifier in self._get_ids_from_node(value_node):
             taint = self.is_tainted(identifier)
             if taint:
-                self.set_tainted(path, {"source": taint["source"], "trace": taint["trace"] + [f"Propagated to {path} at line {line}"]}); return
+                self.set_tainted(path, {**taint, "trace": taint["trace"] + [f"Propagated to {path} at line {line}"]}); return
         self.clear_taint(path)
 
     def check_source_or_sanitizer(self, node: ast.AST) -> tuple[Optional[str], Optional[str]]:
@@ -173,22 +179,48 @@ class PythonTaintVisitor(ast.NodeVisitor):
             return "source", name
         return None, None
 
-    def _inline_source(self, expression: ast.expr) -> Optional[Tuple[str, int]]:
-        """Find the first modeled source flowing through supported value expressions."""
-        pending = [expression]
+    def _html_escape_input(self, call: ast.Call, name: Optional[str]) -> Optional[ast.expr]:
+        """Model the text argument of an unaliased, imported stdlib html.escape."""
+        if name not in ("html.escape", "escape") or not self.python_context or not self.current_file:
+            return None
+        if "escape" in self.sanitizers or name in self.functions or self.python_context.target_file("html"):
+            return None
+        module_call = name == "html.escape"
+        binding = self.python_context.binding(self.current_file, "html" if module_call else "escape")
+        symbol = None if module_call else "escape"
+        if not binding or not binding.supported or binding.module_name != "html" or binding.symbol_name != symbol:
+            return None
+        if call.args and not isinstance(call.args[0], ast.Starred):
+            return call.args[0]
+        return None
+
+    def _expression_taint(self, expression: ast.expr) -> Optional[Dict[str, Any]]:
+        """Follow supported SQL value expressions and keep source and transformation evidence."""
+        pending = [(expression, ())]
         while pending:
-            value = pending.pop()
+            value, transformations = pending.pop()
             if isinstance(value, ast.Call):
-                # Match the callee exactly and stop at the call boundary.
                 name = self._get_full_attr_name(value.func)
                 if name is not None and name in self.sources:
-                    return name, value.lineno
+                    evidence = {"source": name, "trace": [f"Tainted by {name} at line {value.lineno}", *transformations]}
+                    if transformations:
+                        evidence["html_escaped"] = True
+                    return evidence
+                text = self._html_escape_input(value, name)
+                if text is not None:
+                    step = f"Preserved SQL taint through html.escape at line {value.lineno}"
+                    pending.append((text, (step, *transformations)))
             elif isinstance(value, ast.BinOp) and isinstance(value.op, ast.Add):
-                pending.extend((value.right, value.left))
+                pending.extend(((value.right, transformations), (value.left, transformations)))
             elif isinstance(value, ast.JoinedStr):
-                pending.extend(reversed(value.values))
+                pending.extend((field, transformations) for field in reversed(value.values))
             elif isinstance(value, ast.FormattedValue) and value.conversion == -1 and value.format_spec is None:
-                pending.append(value.value)
+                pending.append((value.value, transformations))
+            elif transformations:
+                path = self._get_full_attr_name(value)
+                taint = self.is_tainted(path) if path is not None else None
+                if taint:
+                    return {**taint, "html_escaped": True, "trace": [*taint["trace"], *transformations]}
         return None
 
     def _record_resolution_diagnostic(self, node: ast.Call, call_name: str, resolution: Resolution, origin: ResolutionOrigin) -> None:
@@ -319,23 +351,24 @@ class PythonTaintVisitor(ast.NodeVisitor):
                 # But for SQLi it's safe. We need to distinguish.
                 # Heuristic: If it's a PII leak check, literals are vulnerable.
                 
-                for var in self._get_ids_from_node(arg):
-                    t = self.is_tainted(var)
-                    if t: self.vulnerabilities.append({"sink": match_name, "variable": var, "line": node.lineno, "trace": t["trace"]}); break
-                else:
-                    if self.evaluate_inline_sources and v_args is not None:
-                        source = self._inline_source(arg)
-                        if source is not None:
-                            name, line = source
-                            self.vulnerabilities.append({
-                                "sink": match_name,
-                                "inline_source": name,
-                                "line": node.lineno,
-                                "trace": [
-                                    f"Tainted by {name} at line {line}",
-                                    f"Reached {match_name} at line {node.lineno}",
-                                ],
-                            })
+                evidence = self._expression_taint(arg) if self.evaluate_inline_sources and v_args is not None else None
+                if not (evidence and evidence.get("html_escaped")):
+                    for var in self._get_ids_from_node(arg):
+                        taint = self.is_tainted(var)
+                        if taint:
+                            trace = taint["trace"]
+                            if taint.get("html_escaped"):
+                                trace = trace + [f"Reached {match_name} at line {node.lineno}"]
+                            self.vulnerabilities.append({"sink": match_name, "variable": var, "line": node.lineno, "trace": trace})
+                            evidence = None
+                            break
+                if evidence:
+                    self.vulnerabilities.append({
+                        "sink": match_name,
+                        "inline_source": evidence["source"],
+                        "line": node.lineno,
+                        "trace": evidence["trace"] + [f"Reached {match_name} at line {node.lineno}"],
+                    })
             for kw in node.keywords:
                 for var in self._get_ids_from_node(kw.value):
                     t = self.is_tainted(var)
@@ -363,7 +396,7 @@ class PythonTaintVisitor(ast.NodeVisitor):
                     t = self.is_tainted(var)
                     if t:
                         loc = f"in {os.path.basename(t_file)}" if t_file else "locally"
-                        tainted[p_name] = {"source": t["source"], "trace": t["trace"] + [f"Passed to {fn}() {loc} at line {node.lineno}"]}
+                        tainted[p_name] = {**t, "trace": t["trace"] + [f"Passed to {fn}() {loc} at line {node.lineno}"]}
                         break
         if tainted:
             if t_file:

@@ -66,6 +66,37 @@ Matching uses the written callee name. It leaves import binding, shadowing, and 
 
 The only changed benchmark case was `sql-inline-source`, from FN to TP. `sql-inline-bound` remained TN and `sql-html-escape` remained FN. Global precision rose to 66.67% and recall to 50.00%, and command injection results held steady. The stored development report adds file-content SHA-256 digests for the two modified analyzer files to the runner metadata. The commit, worktree flag, corpus digest, and ruleset digest identify the remaining measurement inputs. The report represents the 0.173.0 development train with installed package metadata at 0.172.0. [Mission 02 working-tree measurement](precision/baselines/mission-02-working-tree.json)
 
+## Mission 03 development measurement
+
+The SQL fixture imports `escape` from the standard-library `html` module and
+concatenates the returned text into an unquoted SQLite predicate. HTML escaping
+replaces markup-significant characters and, by default, quotes. SQLite still
+interprets the remaining digits, whitespace, equality signs, and Boolean
+operators as SQL in that position. The parameter-bound regression holds the
+statement grammar fixed while passing the escaped text separately. [Python HTML escaping](https://docs.python.org/3.9/library/html.html#html.escape) · [SQLite expressions](https://sqlite.org/lang_expr.html) · [SQLite parameter binding](https://docs.python.org/3.9/library/sqlite3.html)
+
+The Python SQL model follows the first positional text argument of
+`import html; html.escape(...)` and `from html import escape; escape(...)`
+when the observed top-level import matches. It carries source and transformation
+evidence through the supported SQL expression forms and direct assignments.
+Contradictory imports, an already observed local `escape` function, and a known
+project-local `html` module block the model. Runtime imports, rebinding, aliases,
+keyword text arguments, and arbitrary wrapper return values remain outside this
+model. Other SQL grammar contexts require their own analysis.
+
+The factory rule removes `django.utils.html.escape` from Python SQL sanitizers.
+Numeric conversions, explicit overlay precedence, and legacy leaf-name
+normalization remain in place. This also removes the accidental blanket
+suppression of unrelated `escape` calls. Legacy assignment propagation can
+now surface a false positive when such a call receives an already-tainted
+variable but returns a constant. The new transformation model does not
+recognize that call.
+
+Only `sql-html-escape` changed, from FN to TP. Global precision reached 70.00%
+and recall reached 58.33%. The development report records the Git base, source
+hashes, updated factory ruleset digest, and unchanged corpus digest. The audit's
+183 events and 51 finding payloads matched the preflight run. [Mission 03 working-tree measurement](precision/baselines/mission-03-working-tree.json)
+
 ## External evaluation
 
 Plan a held-out comparison with Semgrep Community Edition and Opengrep. Pin each engine, ruleset revision and digest, runtime, enabled modes, and configuration. Use identical labeled operations, category mappings, and source locations. Document tool-specific rule provenance, result normalization, and behavior that requires unavailable engine features. Keep unsupported categories and incomplete runs visible alongside results on the shared category subset.

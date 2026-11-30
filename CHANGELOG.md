@@ -19,6 +19,9 @@ and this project adheres to
 - Python SQL injection analysis now detects inline configured request-source
   calls in modeled SQL-text arguments, including concatenation and plain
   f-string interpolation. The new evaluation excludes separately bound values.
+- Python SQL injection analysis preserves taint through modeled calls to
+  standard-library `html.escape`. The factory Python SQL rules no longer list
+  HTML escaping as a sanitizer. Numeric conversions retain their existing model.
 
 ## [0.172.0] - 2026-10-08
 

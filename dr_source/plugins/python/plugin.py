@@ -77,15 +77,21 @@ class PythonAstAnalyzer(AnalyzerPlugin):
 
                 rules = self.kb.get_detector_rules(vuln_type)
                 severity = rules.get("severity", "MEDIUM").upper()
+                evaluate_inline_sources = vuln_type == "SQL_INJECTION"
+                python_context = self.python_context
+                if evaluate_inline_sources and python_context is None:
+                    # Standalone SQL analysis has no indexing phase to collect imports.
+                    python_context = PythonProjectContext(os.path.dirname(os.path.abspath(file_path)))
+                    python_context.register_file(file_path, tree)
                 visitor = PythonTaintVisitor(
                     sources,
                     sinks,
                     sanitizers,
                     analysis_context=self.analysis_context,
                     current_file=file_path,
-                    python_context=self.python_context,
+                    python_context=python_context,
                     structural_analysis=False,
-                    evaluate_inline_sources=vuln_type == "SQL_INJECTION",
+                    evaluate_inline_sources=evaluate_inline_sources,
                 )
                 
                 visitor.visit(tree)
