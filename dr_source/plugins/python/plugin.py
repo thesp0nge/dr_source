@@ -32,13 +32,15 @@ class PythonAstAnalyzer(AnalyzerPlugin):
             if self.python_context is None:
                 root = project_index.project_root or os.path.dirname(os.path.abspath(file_path))
                 self.python_context = PythonProjectContext(root)
-            self.python_context.register_file(file_path, tree)
+            registered = self.python_context.register_file(file_path, tree)
             for node in tree.body:
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     project_index.register_function(
                         node.name, file_path, node, "python",
                         declaration_position=(node.lineno, node.col_offset),
                     )
+            if registered and self.analysis_context is not None:
+                self.analysis_context._indexing.register(self, file_path)
         except (OSError, SyntaxError) as error:
             logger.error(f"Error indexing Python file {file_path}: {error}")
 
@@ -50,6 +52,9 @@ class PythonAstAnalyzer(AnalyzerPlugin):
             
             tree = ast.parse(code)
             all_vuln_types = self.kb.get_all_vuln_types()
+            indexing_complete = (
+                self.analysis_context is not None and self.analysis_context._indexing.complete_for(self)
+            )
             
             # 1. Structural Analysis (Perform once per file)
             structural_visitor = PythonTaintVisitor(
@@ -92,6 +97,7 @@ class PythonAstAnalyzer(AnalyzerPlugin):
                     python_context=python_context,
                     structural_analysis=False,
                     evaluate_inline_sources=evaluate_inline_sources,
+                    model_command_arguments=vuln_type == "COMMAND_INJECTION" and indexing_complete,
                 )
                 
                 visitor.visit(tree)

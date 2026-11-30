@@ -24,6 +24,11 @@ and this project adheres to
   HTML escaping as a sanitizer. Numeric conversions retain their existing model.
 - Python cross-file taint findings now report the sink's file and line.
   Caller locations remain in the evidence trace.
+- Python command injection analysis excludes data arguments in a narrowly
+  modeled standard-library `subprocess.run` invocation of POSIX `/bin/echo`
+  with explicit `shell=False`.
+- Subprocess finding suppression requires complete Python indexing and binding
+  registration in the current fresh scan.
 
 ## [0.172.0] - 2026-10-08
 

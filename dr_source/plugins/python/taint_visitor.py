@@ -7,12 +7,15 @@ from dr_source.core.context import AnalysisContext
 from dr_source.core.diagnostics import ResolutionDiagnostic, ResolutionOrigin
 from dr_source.core.resolution import Resolution, ResolutionReason, ResolutionStatus
 
+from .subprocess_model import is_echo_data_vector
+
 logger = logging.getLogger(__name__)
 
 class PythonTaintVisitor(ast.NodeVisitor):
-    def __init__(self, source_list: List[str], sink_list: List[Any], sanitizer_list: List[str], project_index: Optional[Any] = None, depth: int = 0, structural_analysis: bool = True, current_file: Optional[str] = None, python_context: Optional[Any] = None, *, analysis_context: Optional[AnalysisContext] = None, evaluate_inline_sources: bool = False):
+    def __init__(self, source_list: List[str], sink_list: List[Any], sanitizer_list: List[str], project_index: Optional[Any] = None, depth: int = 0, structural_analysis: bool = True, current_file: Optional[str] = None, python_context: Optional[Any] = None, *, analysis_context: Optional[AnalysisContext] = None, evaluate_inline_sources: bool = False, model_command_arguments: bool = False):
         self.sources = set(source_list)
         self.evaluate_inline_sources = evaluate_inline_sources
+        self.model_command_arguments = model_command_arguments
         self.sanitizers = set(s.split(".")[-1] for s in sanitizer_list)
         self.analysis_context = analysis_context
         if analysis_context is not None:
@@ -347,7 +350,15 @@ class PythonTaintVisitor(ast.NodeVisitor):
                     match_name = s_name; break
         if match_name:
             v_args = self.sinks[match_name]
+            exclude_echo_vector = (
+                self.model_command_arguments and match_name == "subprocess.run"
+                and self.python_context is not None and self.current_file is not None
+                and is_echo_data_vector(node)
+                and self.python_context.subprocess_bindings.identifies_run(self.current_file, node)
+            )
             for idx, arg in enumerate(node.args):
+                if exclude_echo_vector and idx == 0:
+                    continue
                 if v_args is not None and idx not in v_args: continue
                 # FOR PII LEAKAGE: We DO NOT skip constants, because printing a hardcoded password IS a leak.
                 # But for SQLi it's safe. We need to distinguish.
@@ -414,6 +425,7 @@ class PythonTaintVisitor(ast.NodeVisitor):
                     python_context=self.python_context,
                     analysis_context=self.analysis_context,
                     evaluate_inline_sources=self.evaluate_inline_sources,
+                    model_command_arguments=self.model_command_arguments,
                 )
                 v.scopes = [tainted]; v.visit(f_def); self.vulnerabilities.extend(v.vulnerabilities)
             else:

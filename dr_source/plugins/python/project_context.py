@@ -4,6 +4,8 @@ import os
 from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 
+from .subprocess_model import SubprocessBindings
+
 logger = logging.getLogger(__name__)
 
 
@@ -20,6 +22,7 @@ class PythonProjectContext:
 
     def __init__(self, project_root: str):
         self.project_root = os.path.normpath(os.path.abspath(project_root))
+        self.subprocess_bindings = SubprocessBindings(self.project_root)
         self.file_modules: Dict[str, str] = {}
         self.module_files: Dict[str, str] = {}
         self.file_bindings: Dict[str, Dict[str, ImportBinding]] = {}
@@ -46,7 +49,7 @@ class PythonProjectContext:
                 return None
         return ".".join(parts) if parts else None
 
-    def register_file(self, file_path: str, tree: ast.AST) -> None:
+    def register_file(self, file_path: str, tree: ast.Module) -> bool:
         path = os.path.normpath(os.path.abspath(file_path))
         module = self.module_for_file(path)
         if module is None:
@@ -77,6 +80,7 @@ class PythonProjectContext:
                         alias.asname is None,
                     )
         self.file_bindings[path] = bindings
+        return self.subprocess_bindings.register_file(path, tree)
 
     def binding(self, file_path: str, local_name: str) -> Optional[ImportBinding]:
         return self.file_bindings.get(os.path.normpath(os.path.abspath(file_path)), {}).get(local_name)

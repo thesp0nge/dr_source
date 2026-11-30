@@ -118,6 +118,73 @@ still distinguish findings. Distinct operations on a single line with
 identical keys can still collide. Traces remain text, with the same existing
 caller and callee information. [Mission 04 working-tree measurement](precision/baselines/mission-04-working-tree.json)
 
+## Mission 05 development measurement
+
+The Python command injection detector models one process invocation. It
+supports an indexed, unaliased top-level `import subprocess` followed by a
+direct `subprocess.run` call with one positional literal list or tuple, a
+fixed `/bin/echo` in the executable slot, and the sole keyword `shell=False`.
+Expanded arguments, executable overrides, computed shell values, additional
+options, and other executables use the existing analysis.
+
+The binding check rejects contradictory imports, shadowing, reassignment,
+attribute replacement, module references outside direct calls, and selected
+dynamic access forms. Evidence of a conflict in an indexed file also blocks
+the model, as does a project-local `subprocess` module or package. The
+check assumes ordinary imports and the indexed source snapshot. Unseen
+runtime modifications or import environments remain outside the proof.
+Standalone analysis without indexed context keeps the legacy behavior.
+
+Under the modeled target POSIX semantics, trusted `/bin/echo` can format its
+output but does not interpret the data as shell commands or executable code.
+The model neither relies on `--` as a universal option delimiter nor inspects
+the operating system running the scanner. Output handling and risks from
+other executables or interpreters require separate analysis. Argument
+evaluation still runs through the visitor, and source taint remains in scope
+for subsequent sinks. Retaining legacy command-injection analysis for
+unsupported or unknown subprocess invocations is a transitional compatibility
+policy with no general soundness guarantee. Unknown execution semantics
+provide no proof of safety. Legacy analysis may retain both false positives
+and false negatives. One existing gap is inline request calls passed directly
+to unmodeled command sinks. [Python subprocess security considerations](https://docs.python.org/3.9/library/subprocess.html#security-considerations) · [GNU echo behavior](https://www.gnu.org/software/coreutils/manual/html_node/echo-invocation.html)
+
+Only `cmd-argument-vector` changed, from FP to TN. Global precision rose
+from 72.73% to 80.00%, with recall at 66.67%. The audit's 183 events and
+51 individual findings matched the preflight run. [Mission 05 working-tree measurement](precision/baselines/mission-05-working-tree.json)
+
+### Mission 05.1 measured applicability
+
+Mission 05.1 inspected 45 Python files under `dr_source/`. Of those, 18
+(40%) triggered binding rejection. The counts below record the first
+rejection reason observed in each rejected file.
+
+| First rejection reason | Files |
+| --- | ---: |
+| Attribute named `path` | 13 |
+| Attribute named `__setattr__` | 2 |
+| Name `getattr` | 2 |
+| String literal referring to subprocess | 1 |
+
+The project-wide policy prevents subprocess finding suppression whenever
+any indexed file activates a veto. Ordinary, unrelated operations can
+therefore disable the model throughout an otherwise eligible project. This
+measurement describes where the binding model can apply. The reported 80%
+precision describes the 24-case development benchmark and does not
+establish real-world detection accuracy.
+
+Refinement of binding evidence granularity is deferred to the future
+semantic-resolution milestone. That work must preserve the current
+indexing completeness guarantees.
+
+### Mission 05.2 indexing completeness
+
+Subprocess finding suppression requires successful indexing and binding
+registration for every selected Python file in a fresh scan. If work fails,
+times out, is interrupted, or registers no binding evidence, the scan keeps
+the existing finding behavior. Registration from an earlier scan cannot
+qualify. Completeness covers the selected, supported files in a stable source
+snapshot. The existing project-wide binding vetoes still apply.
+
 ## External evaluation
 
 Plan a held-out comparison with Semgrep Community Edition and Opengrep. Pin each engine, ruleset revision and digest, runtime, enabled modes, and configuration. Use identical labeled operations, category mappings, and source locations. Document tool-specific rule provenance, result normalization, and behavior that requires unavailable engine features. Keep unsupported categories and incomplete runs visible alongside results on the shared category subset.

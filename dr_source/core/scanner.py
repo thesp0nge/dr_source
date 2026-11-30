@@ -134,6 +134,8 @@ class Scanner:
         Legacy result attributes and persistence behavior remain populated.
         """
         logger.debug(f"Starting scan on: {self.target_path}")
+        indexing = self.analysis_context._indexing
+        indexing.begin()
 
         self.scan_id = self.db.start_scan()
         start_time = time.time()
@@ -171,6 +173,8 @@ class Scanner:
         # 1.5 Indexing Phase: Collect global symbols across all files
         for file_path in tqdm(files_to_scan, desc="Indexing project", unit="file"):
             plugins = self._plugins_for_file(file_path)
+            indexing.expect(file_path, plugins)
+            succeeded = []
             
             try:
                 with timeout_session(self.timeout):
@@ -181,6 +185,8 @@ class Scanner:
                             raise
                         except Exception as e:
                             logger.error(f"Indexing failed for {plugin.name} on {file_path}: {e}")
+                        else:
+                            succeeded.append(plugin)
             except TimeoutException:
                 logger.error(f"Indexing timed out for {file_path} after {self.timeout} seconds. Skipping file.")
                 continue
@@ -192,7 +198,11 @@ class Scanner:
                 self.last_interrupt_time = current_time
                 logger.warning(f"\nIndexing interrupted by user for {file_path}. Skipping to next file... (Press Ctrl+C again to abort)")
                 continue
+            # A timeout or interrupt before the file's indexing session exits
+            # leaves its work incomplete even if a plugin registered evidence.
+            indexing.succeed(file_path, succeeded)
 
+        indexing.seal()
         # 2. Analysis Phase: Iterate with Progress Bar
         reported_keys = set() # For deduplication
         for file_path in tqdm(files_to_scan, desc="Analyzing files", unit="file"):
@@ -202,7 +212,8 @@ class Scanner:
                 with timeout_session(self.timeout):
                     for plugin in plugins_to_run:
                         try:
-                            findings = plugin.analyze(file_path)
+                            with indexing.analyzing(plugin, file_path):
+                                findings = plugin.analyze(file_path)
                             # Deduplicate findings
                             for f in findings:
                                 key = (f.file_path, f.line_number, f.vulnerability_type, f.message)
