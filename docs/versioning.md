@@ -4,15 +4,12 @@ DRSource uses Semantic Versioning with an explicit convention during the pre-1.0
 period: `0.MINOR.PATCH`. Continue the existing numbering sequence; do not reset
 it to `0.18.0`, `0.19.0`, or another shorter sequence.
 
-## Current release train
+## Checkout version
 
-- Latest published release: `0.172.0`.
-- Current development train: `0.173.0`.
+- Checkout version: `0.173.0`.
 - Strategic milestone: `0.180.0`.
 
-Package metadata remains at `0.172.0` until authorized release preparation.
-The precision benchmark measures the published engine as a foundation for
-development on the next train.
+[DRSource v0.173.0 release notes](release-notes-v0.173.0.md)
 
 ## Choosing a version
 

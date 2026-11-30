@@ -1,26 +1,25 @@
 # DRSource
 
-DRSource is a professional, extensible, multi-language **Static Application Security Testing (SAST)** tool. It combines high-speed regex pattern matching with advanced **AST-based Inter-File Taint Analysis** and a **Semgrep-compatible Boolean Engine** to identify complex vulnerabilities across entire codebases.
+DRSource is a plugin-driven static application security testing (SAST) engine.
+It combines regex checks, structural rules, and deterministic AST-based taint
+analysis to report security-relevant operations and the evidence available
+for each finding.
 
-DRSource doesn't just look for "bad strings"; it understands the data flow of your application, tracking user input from entry points (Sources) through logic layers, respecting sanitization functions (Sanitizers), until it reaches dangerous execution points (Sinks).
+## Analysis capabilities
 
-## Key Features
-
-- **Advanced Inter-File Taint Analysis**: Tracks data flow across different files and modules. It can follow a tainted variable from a web controller in one file to a database helper in another.
-- **Semgrep-Compatible Boolean Engine (v0.110.0)**: Supports complex rule definitions using:
-  - `patterns`: Logical AND across multiple patterns.
-  - `pattern-either`: Logical OR for alternative matching.
-  - `pattern-not`: Logical NOT to exclude specific cases (e.g., test code or known safe patterns).
-  - **Metavariable Unification**: Real `$X` metavariable matching that ensures multiple occurrences of the same variable name refer to the same AST node.
-- **Industrial-Grade Precision**:
-  - **Field-Sensitive Taint Tracking**: Differentiates between fields in an object (e.g., flagging `user.name` but ignoring `user.id`), reducing noise in ORM/DTO-heavy modern code.
-  - **Constant Propagation**: Automatically identifies and tracks hardcoded values and safe string concatenations, drastically reducing false positives by ignoring safe "sinks".
-  - **Scope Management**: Understands local and global scopes, preventing variable name collisions between functions.
-  - **AST Sanitizers**: Recognizes security controls (e.g., `escape()`, `prepareStatement`, `int()`).
-- **Multi-Engine Analysis**:
-  - **Tree-sitter Powered**: Uses industrial-grade parsers for Java and JavaScript/TypeScript for robust analysis of modern syntax.
-  - **Native Python AST**: Deep integration with Python's native AST for precise data-flow tracking.
-- **Professional Knowledge Base**: Highly configurable YAML-based rules engine with support for configuration overlays (Default, User, Project, CLI).
+- **Taint analysis.** Models sources, sinks, and selected transformations and
+  sanitizers by vulnerability category. Some analyzers track fields and
+  propagate constants in supported expressions.
+- **Cross-file analysis.** Follows supported calls between indexed files.
+  Python recognizes selected absolute imports and retains explicit outcomes
+  for unresolved, ambiguous, and unsupported calls.
+- **Structural rules.** Supports Semgrep-style YAML constructs such as
+  `patterns`, `pattern-either`, and `pattern-not`, including repeated
+  metavariables within supported patterns. Rule support follows DRSource's
+  own semantics.
+- **Language frontends.** Uses Python's native AST and Tree-sitter frontends
+  for supported languages. The YAML knowledge base supports factory, user,
+  project, and CLI configuration layers.
 
 ## Supported Languages & Frameworks
 
@@ -30,7 +29,7 @@ DRSource doesn't just look for "bad strings"; it understands the data flow of yo
 
 ## Boolean Rule Example
 
-DRSource allows defining sophisticated logic directly in YAML:
+A Python structural rule can combine a match with an exclusion.
 
 ```yaml
 SELF_COMPARISON:
@@ -103,6 +102,24 @@ sarif = SARIFReport().generate(result.findings)
 In 0.172.0 these reporter APIs replace dictionary inputs. JSON exports retain
 their existing compatibility schema. See [ScanResult design](docs/adr/0004-scan-result.md)
 and the [pre-1.0 versioning policy](docs/versioning.md) for API expectations.
+
+## Development precision benchmark
+
+The figures below come from the same curated 24-case Python development
+corpus covering SQL injection and OS command injection. They describe this
+corpus only. Coverage and accuracy on other languages, vulnerability categories,
+and real-world projects require separate evaluation.
+
+| Metric | 0.172.0 | 0.173.0 |
+| --- | ---: | ---: |
+| Precision | 62.50% | 80.00% |
+| Recall | 41.67% | 66.67% |
+| False-positive rate | 25.00% | 16.67% |
+| F1 | 50.00% | 72.73% |
+
+The regression gate compares each case and its finding evidence against an
+approved reference, so an improvement elsewhere cannot conceal a lost
+detection or a new false positive. [Benchmark and gate guide](benchmarks/README.md)
 
 ## License
 

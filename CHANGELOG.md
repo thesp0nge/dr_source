@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.173.0] - 2026-11-30
+
 ### Added
 
 - A report-to-report precision regression gate that checks every benchmark
@@ -32,6 +34,19 @@ and this project adheres to
   with explicit `shell=False`.
 - Subprocess finding suppression requires complete Python indexing and binding
   registration in the current fresh scan.
+
+### Compatibility and limitations
+
+- Corrected Python sink paths can change finding locations and cause findings
+  from multiple callers to share an existing deduplication key. The first
+  matching trace is retained.
+- Subprocess suppression covers the modeled POSIX `/bin/echo` invocation.
+  Unsupported invocations retain legacy analysis, which can produce both
+  false positives and false negatives. Project-wide binding vetoes can also
+  block suppression for an otherwise eligible call.
+- ADR 0005 accepts the direction for return-value analysis. Receiver
+  resolution, return-value summaries, and constant-return suppression
+  remain future work.
 
 ## [0.172.0] - 2026-10-08
 
