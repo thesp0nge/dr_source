@@ -305,3 +305,83 @@ and proposed M04.2 and M04.3 stages. The
 uses the unchanged production engine. It records real provider/member
 evidence and legacy call observations. Full M04 acceptance fails while
 production lexical decisions are unavailable.
+
+### M04-v2 assessment contract
+
+Run `python -m benchmarks.semantic.runner --reference M04-v2` to evaluate the
+versioned contract. The default M03.2 reference and the original `--reference M04`
+remain available. The revised command keeps the original M04 score under
+`semantic` and adds `acceptance_contract`. The process exit code continues to
+describe measurement execution. Read the acceptance fields for the gate verdict.
+
+M04-v2 uses the same 68 cases and the original M04 corpus digest
+`f53a97d79ea82b31fb7a7fea3e76111611ac265a1d75534797ccb8b98101002e`.
+The [assessment overlay](m04-v2-assessments.json) gives separate target and basis
+expectations and a rationale for each of the 44 call contexts. Its exact bytes
+are pinned by SHA-256
+`e3e76648bf0142154f22e48b0e8681502a53a7328227d4e8c6a9584f710b9112`.
+The version and both digests define revised reference
+`f3d59acba0c16536c8c2d5a2249c63587465c5be2727e664609f8ec091416501`.
+The overlay contains no semantic ground truth or invocation premises.
+
+The revised verdict requires all three dimensions to pass on the complete
+population with valid independent execution receipts. Semantic scoring retains
+the original identity, decision, reason, alternatives, indexing, environment,
+and lexical requirements. The revised scorer also checks frame order, indexed
+source hashes, and the required-file acknowledgments for call proofs.
+
+Target comparison uses actual selected declarations at the exact source span
+and with the observed ordered invocation anchors. The scorer retains stable
+indices into the raw attempt list, including multiplicity. Applicable coverage
+uses all 44 contexts as its denominator. Confirmation rate uses determinate
+applicable comparisons, and confirmed per applicable also includes
+undetermined comparisons in the denominator. A satisfied expectation of no
+applicable claim, no selected target, or no observation adds zero confirmations.
+The receipt covers the ordered raw observation streams before scoring. It detects
+inconsistency or omission in the measurement pipeline and provides no
+cryptographic attestation of the engine or report.
+
+Basis scoring independently tests the inference behind a legacy claim. A
+module-import selection at a function-local lookup invalidates that inference,
+including a parameter whose runtime value is unknown. An explicit external
+import invalidates a selected unrelated singleton name inference. Agreement
+with an independently justified target leaves the original basis undetermined
+when the available legacy record cannot establish how that target was inferred.
+Determined basis coverage counts invalidated and independently established
+bases over all call contexts.
+
+The original M04 result is FAIL with twelve unavailable invocation-qualified
+legacy assessments. Each affected case records 19 static selections with no
+invocation frames. Ten local-binding controls satisfy the revised availability
+expectation and invalidate the static import basis. The two global controls
+satisfy the availability expectation and retain an undetermined basis.
+`parameter-shadow` independently invalidates the static basis while its target
+comparison is unavailable. `legacy-external-finding` has an applicable selection
+with an undetermined target comparison and an invalidated name-inference basis.
+The [M04.4 development report](baselines/mission-04.4-working-tree.json) records
+the original and revised outcome for each case and the underlying observations.
+
+#### M04.4.1 provenance checks
+
+The [M04.4.1 development report](baselines/mission-04.4.1-working-tree.json)
+uses the same overlay and reference. The scorer recomputes the original M04
+verdict from the scored observations and harness evidence and rejects a
+supplied verdict that disagrees.
+
+Frame evidence must start with an anchor directly evaluated in the module.
+Each following anchor must be directly evaluated in the body of the previous
+claimed callee. The final body must contain the queried call for a complete
+proof. The recorded prefix must match the preceding statements in each body
+in order, and recorded imports must match the syntax of those statements.
+This establishes structural consistency. Callee selection, including binding
+through aliases, remains a production semantic claim.
+
+The dependency check uses the declared ordinary import root and the actual
+fixture layout. For each successful prefix import, the distinct source
+provider and each ordinary ancestor package initializer must appear in both
+the required-file list and completed indexing records. The check declines to
+choose between competing paths or infer namespace package behavior. It
+does not independently decide initialization effects, import precedence, or
+the imported member's value. Binding-basis assessment requires a lexical
+snapshot supported by completed source registration and remains independent
+of a successful reaching-value proof.

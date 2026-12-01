@@ -178,6 +178,10 @@ def ratio(numerator, denominator):
 
 
 def score_semantic(cases, payload, mission, execution=None, *, reference="M03.2"):
+    return _score_semantic(cases, payload, mission, execution, reference=reference, require_legacy=True)
+
+
+def _score_semantic(cases, payload, mission, execution, *, reference, require_legacy):
     if mission not in MISSIONS or reference not in MISSIONS:
         raise ValueError("unknown mission or reference")
     supplied = keyed(cases, "case")
@@ -254,7 +258,7 @@ def score_semantic(cases, payload, mission, execution=None, *, reference="M03.2"
                      and not unexpected and verified and exact_alternatives and lexical_exact
                      and (not justified or correct) and (not ambiguous or exact)
                      and (decision != "unbound" or proof_ready)
-                     and (assessment is None or assessment == actual_assessment))
+                     and (not require_legacy or assessment is None or assessment == actual_assessment))
         c = counts[kind]
         c.update({
             "labeled": 1, "expected_positive": positive,

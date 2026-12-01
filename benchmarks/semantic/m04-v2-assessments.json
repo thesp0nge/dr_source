@@ -1,0 +1,226 @@
+{
+  "cases": {
+    "aliased-call": {
+      "basis": "not_applicable",
+      "rationale": "The legacy route is a local bypass or unresolved attempt, so it supplies no selected declaration to compare. No selected claim supplies a binding basis.",
+      "target": "no_selected_target"
+    },
+    "bare-local-annotation": {
+      "basis": "invalidated",
+      "rationale": "The observer records a static selection without the required invocation provenance. Whole-block local classification rules out the explicit module-import lookup basis while leaving target attribution separate.",
+      "target": "no_applicable_invocation_claim"
+    },
+    "builtin-int": {
+      "basis": "not_applicable",
+      "rationale": "The legacy route is a local bypass or unresolved attempt, so it supplies no selected declaration to compare. No selected claim supplies a binding basis.",
+      "target": "no_selected_target"
+    },
+    "class-body-lookup": {
+      "basis": "not_applicable",
+      "rationale": "The legacy route is a local bypass or unresolved attempt, so it supplies no selected declaration to compare. No selected claim supplies a binding basis.",
+      "target": "no_selected_target"
+    },
+    "conditional-import": {
+      "basis": "undetermined",
+      "rationale": "The applicable selection cannot be tested against a concrete runtime identity under the supported execution model. The observed origin alone does not establish a valid inference basis.",
+      "target": "undetermined"
+    },
+    "conditional-write": {
+      "basis": "undetermined",
+      "rationale": "The applicable selection cannot be tested against a concrete runtime identity under the supported execution model. The observed origin alone does not establish a valid inference basis.",
+      "target": "undetermined"
+    },
+    "definition-after": {
+      "basis": "undetermined",
+      "rationale": "An applicable legacy selection conflicts with the independently established reaching binding or proven absent name. The observed origin alone does not establish a valid inference basis.",
+      "target": "target_contradicted"
+    },
+    "definition-then-import": {
+      "basis": "not_applicable",
+      "rationale": "The legacy route is a local bypass or unresolved attempt, so it supplies no selected declaration to compare. No selected claim supplies a binding basis.",
+      "target": "no_selected_target"
+    },
+    "deleted-local": {
+      "basis": "not_applicable",
+      "rationale": "The legacy route is a local bypass or unresolved attempt, so it supplies no selected declaration to compare. No selected claim supplies a binding basis.",
+      "target": "no_selected_target"
+    },
+    "direct-call": {
+      "basis": "undetermined",
+      "rationale": "An applicable legacy selection identifies the declaration established independently at the module call site. The observed origin alone does not establish a valid inference basis.",
+      "target": "confirmed"
+    },
+    "direct-callable-alias": {
+      "basis": "not_applicable",
+      "rationale": "The legacy route is a local bypass or unresolved attempt, so it supplies no selected declaration to compare. No selected claim supplies a binding basis.",
+      "target": "no_selected_target"
+    },
+    "dynamic-namespace": {
+      "basis": "undetermined",
+      "rationale": "The applicable selection cannot be tested against a concrete runtime identity under the supported execution model. The observed origin alone does not establish a valid inference basis.",
+      "target": "undetermined"
+    },
+    "exception-binding": {
+      "basis": "undetermined",
+      "rationale": "The applicable selection cannot be tested against a concrete runtime identity under the supported execution model. The observed origin alone does not establish a valid inference basis.",
+      "target": "undetermined"
+    },
+    "global-import-after-def": {
+      "basis": "undetermined",
+      "rationale": "The observer records a static selection without the required invocation provenance. The observed origin alone does not establish a valid inference basis.",
+      "target": "no_applicable_invocation_claim"
+    },
+    "global-rebind-before-invoke": {
+      "basis": "undetermined",
+      "rationale": "The observer records a static selection without the required invocation provenance. The observed origin alone does not establish a valid inference basis.",
+      "target": "no_applicable_invocation_claim"
+    },
+    "html-parameter": {
+      "basis": "not_applicable",
+      "rationale": "The legacy route is a local bypass or unresolved attempt, so it supplies no selected declaration to compare. No selected claim supplies a binding basis.",
+      "target": "no_selected_target"
+    },
+    "import-after": {
+      "basis": "undetermined",
+      "rationale": "An applicable legacy selection conflicts with the independently established reaching binding or proven absent name. The observed origin alone does not establish a valid inference basis.",
+      "target": "target_contradicted"
+    },
+    "import-then-definition": {
+      "basis": "not_applicable",
+      "rationale": "The legacy route is a local bypass or unresolved attempt, so it supplies no selected declaration to compare. No selected claim supplies a binding basis.",
+      "target": "no_selected_target"
+    },
+    "invocation-first": {
+      "basis": "not_applicable",
+      "rationale": "The legacy route is a local bypass or unresolved attempt, so it supplies no selected declaration to compare. No selected claim supplies a binding basis.",
+      "target": "no_selected_target"
+    },
+    "invocation-second": {
+      "basis": "not_applicable",
+      "rationale": "The legacy route is a local bypass or unresolved attempt, so it supplies no selected declaration to compare. No selected claim supplies a binding basis.",
+      "target": "no_selected_target"
+    },
+    "late-augmented": {
+      "basis": "invalidated",
+      "rationale": "The observer records a static selection without the required invocation provenance. Whole-block local classification rules out the explicit module-import lookup basis while leaving target attribution separate.",
+      "target": "no_applicable_invocation_claim"
+    },
+    "late-delete": {
+      "basis": "invalidated",
+      "rationale": "The observer records a static selection without the required invocation provenance. Whole-block local classification rules out the explicit module-import lookup basis while leaving target attribution separate.",
+      "target": "no_applicable_invocation_claim"
+    },
+    "late-destructure": {
+      "basis": "invalidated",
+      "rationale": "The observer records a static selection without the required invocation provenance. Whole-block local classification rules out the explicit module-import lookup basis while leaving target attribution separate.",
+      "target": "no_applicable_invocation_claim"
+    },
+    "late-local-def": {
+      "basis": "invalidated",
+      "rationale": "The observer records a static selection without the required invocation provenance. Whole-block local classification rules out the explicit module-import lookup basis while leaving target attribution separate.",
+      "target": "no_applicable_invocation_claim"
+    },
+    "late-local-import": {
+      "basis": "invalidated",
+      "rationale": "The observer records a static selection without the required invocation provenance. Whole-block local classification rules out the explicit module-import lookup basis while leaving target attribution separate.",
+      "target": "no_applicable_invocation_claim"
+    },
+    "late-loop-target": {
+      "basis": "invalidated",
+      "rationale": "The observer records a static selection without the required invocation provenance. Whole-block local classification rules out the explicit module-import lookup basis while leaving target attribution separate.",
+      "target": "no_applicable_invocation_claim"
+    },
+    "late-walrus": {
+      "basis": "invalidated",
+      "rationale": "The observer records a static selection without the required invocation provenance. Whole-block local classification rules out the explicit module-import lookup basis while leaving target attribution separate.",
+      "target": "no_applicable_invocation_claim"
+    },
+    "late-with-target": {
+      "basis": "invalidated",
+      "rationale": "The observer records a static selection without the required invocation provenance. Whole-block local classification rules out the explicit module-import lookup basis while leaving target attribution separate.",
+      "target": "no_applicable_invocation_claim"
+    },
+    "later-local-write": {
+      "basis": "invalidated",
+      "rationale": "The observer records a static selection without the required invocation provenance. Whole-block local classification rules out the explicit module-import lookup basis while leaving target attribution separate.",
+      "target": "no_applicable_invocation_claim"
+    },
+    "legacy-external-finding": {
+      "basis": "invalidated",
+      "rationale": "The applicable selection cannot be tested against a concrete runtime identity under the supported execution model. The explicit external import invalidates the unrelated singleton name inference.",
+      "target": "undetermined"
+    },
+    "local-dispatch": {
+      "basis": "not_applicable",
+      "rationale": "The legacy route is a local bypass or unresolved attempt, so it supplies no selected declaration to compare. No selected claim supplies a binding basis.",
+      "target": "no_selected_target"
+    },
+    "local-int": {
+      "basis": "not_applicable",
+      "rationale": "The legacy route is a local bypass or unresolved attempt, so it supplies no selected declaration to compare. No selected claim supplies a binding basis.",
+      "target": "no_selected_target"
+    },
+    "loop-write": {
+      "basis": "undetermined",
+      "rationale": "The applicable selection cannot be tested against a concrete runtime identity under the supported execution model. The observed origin alone does not establish a valid inference basis.",
+      "target": "undetermined"
+    },
+    "method-skips-class": {
+      "basis": "not_applicable",
+      "rationale": "The legacy route is a local bypass or unresolved attempt, so it supplies no selected declaration to compare. No selected claim supplies a binding basis.",
+      "target": "no_selected_target"
+    },
+    "nested-enclosing": {
+      "basis": "not_applicable",
+      "rationale": "The legacy route is a local bypass or unresolved attempt, so it supplies no selected declaration to compare. No selected claim supplies a binding basis.",
+      "target": "no_selected_target"
+    },
+    "nonlocal-unknown": {
+      "basis": "not_applicable",
+      "rationale": "The legacy route is a local bypass or unresolved attempt, so it supplies no selected declaration to compare. No selected claim supplies a binding basis.",
+      "target": "no_selected_target"
+    },
+    "parameter-shadow": {
+      "basis": "invalidated",
+      "rationale": "The observer records a static selection without the required invocation provenance. Whole-block local classification rules out the explicit module-import lookup basis while leaving target attribution separate.",
+      "target": "no_applicable_invocation_claim"
+    },
+    "repeated-import": {
+      "basis": "undetermined",
+      "rationale": "An applicable legacy selection identifies the declaration established independently at the module call site. The observed origin alone does not establish a valid inference basis.",
+      "target": "confirmed"
+    },
+    "repeated-local": {
+      "basis": "not_applicable",
+      "rationale": "The legacy route is a local bypass or unresolved attempt, so it supplies no selected declaration to compare. No selected claim supplies a binding basis.",
+      "target": "no_selected_target"
+    },
+    "same-line-calls": {
+      "basis": "undetermined",
+      "rationale": "An applicable legacy selection identifies the declaration established independently at the module call site. The observed origin alone does not establish a valid inference basis.",
+      "target": "confirmed"
+    },
+    "second-same-line": {
+      "basis": "undetermined",
+      "rationale": "The applicable selection cannot be tested against a concrete runtime identity under the supported execution model. The observed origin alone does not establish a valid inference basis.",
+      "target": "undetermined"
+    },
+    "shadow-after": {
+      "basis": "undetermined",
+      "rationale": "An applicable legacy selection identifies the declaration established independently at the module call site. The observed origin alone does not establish a valid inference basis.",
+      "target": "confirmed"
+    },
+    "shadow-before": {
+      "basis": "undetermined",
+      "rationale": "An applicable legacy selection conflicts with the independently established reaching binding or proven absent name. The observed origin alone does not establish a valid inference basis.",
+      "target": "target_contradicted"
+    },
+    "unsupported-effect": {
+      "basis": "undetermined",
+      "rationale": "The applicable selection cannot be tested against a concrete runtime identity under the supported execution model. The observed origin alone does not establish a valid inference basis.",
+      "target": "undetermined"
+    }
+  },
+  "original_reference": "f53a97d79ea82b31fb7a7fea3e76111611ac265a1d75534797ccb8b98101002e",
+  "version": "M04-v2"
+}

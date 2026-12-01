@@ -27,6 +27,7 @@ from dr_source.plugins.python.call_binding import Builtin, CallEnvironment, Invo
 from dr_source.plugins.python.plugin import PythonAstAnalyzer
 from dr_source.plugins.python.taint_visitor import PythonTaintVisitor
 
+from .acceptance import REFERENCE, observation_receipt, score_contract
 from .lexical import lexical_digest, load_lexical
 from .manifest import MANIFEST, identity_key, load_manifest, span_for, validate_span
 from .scoring import SCHEMA_VERSION, _attribute_legacy_attempt, score_legacy, score_semantic, verify_controls
@@ -550,6 +551,9 @@ def engine_digest():
 
 
 def run(case_ids, *, reference="M03.2"):
+    revised = reference == REFERENCE
+    if revised:
+        reference = "M04"
     if reference not in ("M03.2", "M04"):
         raise ValueError("unknown semantic reference")
     lexical = reference == "M04"
@@ -566,7 +570,12 @@ def run(case_ids, *, reference="M03.2"):
     with tempfile.TemporaryDirectory(prefix="drsource-semantic-") as directory:
         results = [observe_case(case, MANIFEST.parent / case["target"], Path(directory) / case["id"])
                    for case in selected]
-    return {
+    observations = {"schema_version": SCHEMA_VERSION, "observations": [
+        row["production_evidence"]["observation"] for row in results if row["production_evidence"]
+    ]}
+    execution = {"corpus_sha256": digest, "cases": {row["id"]: row["harness_evidence"] for row in results}}
+    original = score_semantic(selected, observations, reference, execution, reference=reference)
+    report = {
         "schema_version": SCHEMA_VERSION,
         "measurement": "mission-04.3.1-development" if lexical else "mission-03.2-development",
         "execution_valid": all(row["execution"] != "error" for row in results),
@@ -586,21 +595,20 @@ def run(case_ids, *, reference="M03.2"):
         },
         "legacy_metrics": score_legacy(selected, results, reference=reference),
         **({"lexical_structure": summarize_lexical(results)} if lexical else {}),
-        "semantic": score_semantic(
-            selected, {"schema_version": SCHEMA_VERSION, "observations": [
-                row["production_evidence"]["observation"] for row in results if row["production_evidence"]
-            ]}, reference,
-            execution={"corpus_sha256": digest, "cases": {row["id"]: row["harness_evidence"] for row in results}},
-            reference=reference,
-        ),
+        "semantic": original,
         "cases": results,
     }
+    if revised:
+        receipts = {row["id"]: observation_receipt(row) for row in results if "lexical" in row}
+        report["measurement"] = "mission-04.4.1-development"
+        report["acceptance_contract"] = score_contract(selected, observations, execution, results, receipts, original=original)
+    return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case", action="append", default=[], help="Run only this case ID (repeatable)")
-    parser.add_argument("--reference", choices=("M03.2", "M04"), default="M03.2")
+    parser.add_argument("--reference", choices=("M03.2", "M04", REFERENCE), default="M03.2")
     args = parser.parse_args()
     if os.environ.get("PYTHONHASHSEED") != HASH_SEED:
         os.execve(sys.executable, [sys.executable, "-m", "benchmarks.semantic.runner", *sys.argv[1:]],
