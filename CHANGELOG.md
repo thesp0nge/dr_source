@@ -10,6 +10,10 @@ and this project adheres to
 
 ### Added
 
+- Observation-only Python lexical scope, binding syntax, and ordered effect
+  facts. The semantic benchmark can measure these facts independently of
+  callable resolution.
+
 - Observation-only Python module-provider and exported-member evidence for
   the bounded ordinary source-loader model. The semantic benchmark now
   validates actual provider and member decisions against independent labels.

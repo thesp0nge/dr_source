@@ -110,6 +110,68 @@ def serialize_observation(evidence, case, relative, declaration_identity):
     }
 
 
+def lexical_observation(plugin, request, case_id):
+    span = dict(request["span"])
+    span["file"] = str(request["project"] / span["file"])
+    observed = plugin._lexical_facts(SourceSpan(**span))
+
+    def scope_identity(scope):
+        if scope is None:
+            return None
+        return {"kind": scope.kind, **{
+            **asdict(scope.span), "file": Path(scope.source.file).relative_to(request["project"]).as_posix()
+        }, "sha256": scope.source.sha256}
+
+    scope = observed.scope
+    lexical = None
+    if scope is not None and observed.route is not None:
+        lexical = {
+            "scope": {"kind": scope.identity.kind, "line": scope.identity.span.line,
+                      "column": scope.identity.span.column},
+            "lookup": observed.route,
+            "context": request["invocation_context"],
+        }
+    return {
+        "observation": {
+            "id": case_id, "query": {"kind": "call", "span": request["span"]},
+            "decision": "unavailable", "reason": "proof_grade_resolver_not_available",
+            "identity": None, "provider": None, "compatible": [], "discovered": [],
+            "legacy_assessment": None, "execution_errors": [], "lexical": lexical,
+            "detail": observed.limitation,
+            "coverage": {"indexing": "complete" if scope else "unavailable",
+                         "import_environment": "not_required", "limitations": []},
+        },
+        "scope": scope_identity(scope.identity) if scope else None,
+        "parent": scope_identity(scope.parent) if scope else None,
+        "lookup_parent": scope_identity(scope.lookup_parent) if scope else None,
+        "binding_scope": scope_identity(observed.binding_scope),
+        "name": observed.name, "builtin_fallback": observed.builtin_fallback,
+        "builtin_spelling": observed.builtin_spelling, "class_namespace_first": observed.class_namespace_first,
+        "invocation_context_verified": False,
+    }
+
+
+def summarize_lexical(results):
+    rows = [row for row in results if "lexical" in row]
+    exact, boundaries, incorrect, missing = [], [], [], []
+    for row in rows:
+        evidence = row["production_evidence"]
+        observation = evidence["observation"]["lexical"] if evidence else None
+        expected = row["lexical"]
+        if observation is None:
+            missing.append(row["id"])
+        elif observation == expected:
+            exact.append(row["id"])
+        elif (observation["scope"] == expected["scope"] and observation["lookup"] == "module"
+              and expected["lookup"] == "builtin" and evidence["builtin_fallback"]
+              and evidence["builtin_spelling"]):
+            boundaries.append(row["id"])
+        else:
+            incorrect.append(row["id"])
+    return {"contexts": len(rows), "exact": exact, "lookup_boundary": boundaries,
+            "incorrect": incorrect, "unavailable": missing}
+
+
 def observe_case(case, fixture, temporary):
     """Each wrapper delegates to the existing Scanner or visitor."""
     target = temporary.resolve() / "project"
@@ -228,10 +290,13 @@ def observe_case(case, fixture, temporary):
         return original_register(project_index, name, path, *args, **kwargs)
 
     def analyze(plugin, path):
-        if request["kind"] != "call" and relative(path) == request["span"]["file"]:
-            evidence = production_observation(plugin, request)
-            if evidence is not None:
-                observations.append(serialize_observation(evidence, case, relative, identity))
+        if relative(path) == request["span"]["file"]:
+            if lexical_query:
+                observations.append(lexical_observation(plugin, request, case["id"]))
+            elif request["kind"] != "call":
+                evidence = production_observation(plugin, request)
+                if evidence is not None:
+                    observations.append(serialize_observation(evidence, case, relative, identity))
         return original_analyze(plugin, path)
 
     def ordered(iterable, *args, **kwargs):
@@ -337,6 +402,11 @@ def observe_case(case, fixture, temporary):
             errors.append({"stage": "control", "file": request["span"]["file"],
                            "reason": "production indexing evidence disagrees with harness",
                            "injected": False})
+    if lexical_query and semantic_evidence and semantic_evidence["scope"]:
+        file = request["span"]["file"]
+        if file not in registered["acknowledged_files"] or file not in registered["successful_files"]:
+            errors.append({"stage": "control", "file": file,
+                           "reason": "lexical evidence disagrees with indexing receipts", "injected": False})
     receipt = {"errors": errors, "fault": fault_evidence, "index_order": index_order}
     if not verify_controls(case, receipt):
         errors.append({"stage": "control", "file": None, "reason": "declared indexing control did not hold",
@@ -394,7 +464,7 @@ def run(case_ids, *, reference="M03.2"):
                    for case in selected]
     return {
         "schema_version": SCHEMA_VERSION,
-        "measurement": "mission-04.1.1-characterization" if lexical else "mission-03.2-development",
+        "measurement": "mission-04.2.1-development" if lexical else "mission-03.2-development",
         "execution_valid": all(row["execution"] != "error" for row in results),
         "execution_counts": {status: sum(row["execution"] == status for row in results)
                              for status in ("completed", "expected_index_failure", "error")},
@@ -411,6 +481,7 @@ def run(case_ids, *, reference="M03.2"):
             "python_hash_seed": HASH_SEED,
         },
         "legacy_metrics": score_legacy(selected, results, reference=reference),
+        **({"lexical_structure": summarize_lexical(results)} if lexical else {}),
         "semantic": score_semantic(
             selected, {"schema_version": SCHEMA_VERSION, "observations": [
                 row["production_evidence"]["observation"] for row in results if row["production_evidence"]

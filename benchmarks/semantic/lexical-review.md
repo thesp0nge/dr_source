@@ -163,3 +163,119 @@ undetermined selections from 190 to 171. The new report identifies 363
 matching, 18 different, and 327 unattributable lexical attempts, with 24
 lexical labels having no applicable observation. These counts describe the
 same underlying observations under context-qualified scoring.
+
+## M04.2 production lexical facts
+
+The Python frontend collects lexical facts from the same parsed and
+compiler-checked source snapshot as provider evidence. Scope identities use
+the normalized file, source digest, kind, and complete declaration span.
+Repeated names and same-line implicit scopes retain distinct identities.
+The lexical parent is separate from the lookup parent. Declaration records
+use the shared SymbolId for top-level functions registered by the project
+index. Other declarations retain a Python-specific scope identity and an
+exact owner identity, including repeated class or function owners.
+
+The collector records parameters, whole-block name-binding syntax, explicit
+global and nonlocal directives, declaration anchors, and source-ordered
+operations. Operations distinguish declarations, import provenance, name
+and alias assignment, destructuring, annotations without a value,
+augmented writes, deletion, loop and context-manager targets, assignment
+expressions, exception targets and cleanup, and supported pattern captures.
+Writes through attributes or subscripts are effect facts and do not bind
+the receiver name. The collector also records branch and loop spans,
+potentially effectful expressions, and definition-time operations. A source
+span orders syntax only. These observations do not establish which
+operations ran or which value reached a lookup.
+
+Function decorators and defaults are recorded in their definition-time
+environment. Function bodies, class bodies, lambdas, and comprehensions
+have separate scope identities. The first comprehension iterable uses the
+enclosing environment. Its target belongs to the implicit comprehension
+scope, while an assignment-expression target uses the enclosing
+non-comprehension scope. Ordinary method lookup skips class namespaces
+and may capture a binding in an enclosing function. Class-body lookup
+retains a class-namespace-first flag where applicable. These routes make
+no claims about actual captures, class execution, or invocation.
+
+Deferred annotation and type-parameter scopes, special `__class__`
+capture, and private-name mangling are conservatively limited. Newer AST
+constructs are detected by the syntax the running interpreter supports;
+an unverifiable source or ambiguous fact is reported as unavailable. The
+production collector uses the already parsed AST, while focused tests use
+`symtable` as an independent compiler name-classification oracle. Tests
+compare selected named blocks whose association is clear. Production
+never pairs compiler child tables with declarations by name or line,
+which avoids ambiguity for repeated names and same-line lambdas.
+Compiler classification establishes no runtime value.
+
+The query requires the first sealed current-analysis context, completed
+registration, and source bytes matching the indexed digest. Missing
+registration, changed sources, and Scanner reuse cannot certify facts.
+The lexical collector limits each source to 20,000 visited nodes and a
+depth of 128, within the existing source-size budget. Lexical-only
+exhaustion or an unsupported AST shape leaves legacy indexing
+acknowledgment unchanged. The private span map locates each indexed call
+without walking the AST at query time.
+
+The M04 adapter queries that interface during the same Scanner execution
+that records independent indexing receipts. It supplies the actual source
+span and preserves the declared frame context for scoring. The report
+explicitly marks that context unverified. It retains the production scope
+identity, parent and lookup parent, structural route, and fallback
+information alongside the schema 2 observation. Callable decisions stay
+`unavailable`.
+
+### Builtin lookup boundary
+
+The full production run has 44 structural observations at 43 sites, with
+43 exact scope-and-route matches, no incorrect classifications, and one
+explicit projection boundary. For `builtin-int` the production route is
+`module`, with builtin fallback and a known builtin spelling. This proves
+neither module namespace absence at execution nor the identity of the
+builtin object. The pinned `builtin` label is retained for M04.3. The
+development report lists this control separately rather than promoting it
+to an exact structural match. For architectural review, retain the
+separate route and fallback dimensions when reporting future builtin
+identity evidence.
+
+The separate [M04.2 development measurement](baselines/mission-04.2-working-tree.json)
+was reproduced byte-for-byte. It preserves all provider/member observations
+and legacy context-qualified metrics. Full M04 remains unaccepted with
+44 unavailable callable decisions and zero claimed invocation proofs.
+
+On local CPython 3.9.6, the current tree had 47 eligible indexed files and
+568 retained scopes: 309 functions, 83 comprehensions, 74 classes, 51
+annotation scopes, 47 modules, and four lambdas. The 51 annotation scopes
+carried an unsupported-annotation limitation. No file hit an extraction
+budget. The retained-volume proxy was 12,740 operation records (2,974 with
+binding-scope anchors), 383 declaration records, and 1,940 call-span entries.
+For timing, both engines indexed the same 46 archived baseline files in
+separate processes. The median of nine warm runs was 85.7 ms at the committed
+baseline and 240.7 ms with lexical collection. The median of 300 warm queries
+within sealed Scanner analysis, including snapshot revalidation, was 58.3 µs.
+These local measurements describe indexing cost and applicability.
+
+### M04.2.1 scope refinements
+
+Local variable annotations can affect whole-block compiler classification even
+though their annotation expressions are unevaluated. A walrus targeting the
+enclosing local block now produces an `annotation_classification` record with
+no value span. This record supplies no write or reaching value. A nested
+lambda retains its own lexical bindings. Operation records retain their
+evaluation-scope identity independently of the binding destination. In
+particular, a walrus in a comprehension carries its implicit origin even
+when it binds a name in an enclosing function. A source-ordered record from
+an implicit or unsupported evaluation scope supplies no straight-line
+execution proof.
+
+Ordinary class namespace skipping preserves a limitation when the skipped
+class has an unsupported generic type-parameter environment. A lookup
+crossing that edge declines classification. Existing explicit or local
+lookup facts remain separate from that edge. The implementation establishes
+no generic type-parameter binding or runtime callable identity.
+
+The separate [M04.2.1 development measurement](baselines/mission-04.2.1-working-tree.json)
+was reproduced byte-for-byte with SHA-256
+`c7ed089e7e3eee40c28db86bca7b37bd1d0661b8bde093901dd7973619235afb`.
+Its case payloads match M04.2. The measurement label and engine digest
+identify the refinement separately.

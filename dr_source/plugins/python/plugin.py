@@ -7,6 +7,7 @@ from dr_source.core.context import AnalysisContext
 from dr_source.core.diagnostics import ResolutionDiagnosticConflict
 from dr_source.core.knowledge_base import KnowledgeBaseLoader
 from .binding_evidence import ImportEnvironment, ModuleEvidence, QueryKind, SourceSpan
+from .lexical_facts import LexicalObservation
 from .taint_visitor import PythonTaintVisitor
 from .project_context import PythonProjectContext
 
@@ -35,7 +36,10 @@ class PythonAstAnalyzer(AnalyzerPlugin):
                 root = project_index.project_root or os.path.dirname(os.path.abspath(file_path))
                 self.python_context = PythonProjectContext(root)
             if self.analysis_context is not None:
-                self.python_context.module_evidence.register(os.path.abspath(file_path), raw, tree)
+                path = os.path.abspath(file_path)
+                modules = self.python_context.module_evidence
+                modules.register(path, raw, tree)
+                self.python_context.lexical_evidence.register(path, modules.sources[path], tree)
             registered = self.python_context.register_file(file_path, tree)
             for node in tree.body:
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -57,6 +61,14 @@ class PythonAstAnalyzer(AnalyzerPlugin):
                    else ModuleEvidence(context.project_root))
         files = context._indexing._current_files_for(self, span.file)
         return modules.query(kind, span, environment, files, context.project_index)
+
+    def _lexical_facts(self, span: SourceSpan) -> LexicalObservation:
+        context = self.analysis_context
+        files = context._indexing._current_files_for(self, span.file) if context else None
+        if files is None or self.python_context is None:
+            return LexicalObservation(limitation="no_sealed_analysis")
+        source = self.python_context.module_evidence.sources.get(span.file)
+        return self.python_context.lexical_evidence.query(span, files[1], source)
 
     def analyze(self, file_path: str) -> List[Vulnerability]:
         findings = []

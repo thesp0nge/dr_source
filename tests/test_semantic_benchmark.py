@@ -653,7 +653,10 @@ def test_m04_real_scanner_characterizes_without_fabricating(lexical_cases):
     for row in calls:
         stacks = [obs["context"]["invocations"] for obs in row["legacy"]["attempts"]]
         assert {stack[0]["line"] for stack in stacks if stack} == {6, 7}
-        assert row["production_evidence"] is None
+        evidence = row["production_evidence"]
+        assert evidence["observation"]["decision"] == "unavailable"
+        assert evidence["observation"]["lexical"]["context"] == row["lexical"]["context"]
+        assert evidence["invocation_context_verified"] is False
     assert rows["same-line-calls"]["query"]["span"]["column"] == 0
     assert rows["second-same-line"]["query"]["span"]["column"] > 0
     assert rows["simple-provider"]["production_evidence"]["observation"]["decision"] == "justified"
