@@ -74,6 +74,7 @@ class ScopeFacts:
     operations: Tuple[Operation, ...]
     limitations: Tuple[str, ...]
     lookup_limitation: Optional[str]
+    contains_suspension: bool
 
 
 @dataclass(frozen=True)
@@ -102,6 +103,7 @@ class _Block:
     limitations: set[str] = field(default_factory=set)
     lookup_limitation: Optional[str] = None
     annotation_owner: Optional["_Block"] = None
+    contains_suspension: bool = False
 
     def destination(self, name: str, module: ScopeId) -> Optional[ScopeId]:
         if name in self.globals:
@@ -129,7 +131,7 @@ class _Block:
                           tuple(self.declarations),
                           tuple(sorted(operations, key=lambda op: (op.span.line, op.span.column,
                                                                         op.span.end_line, op.span.end_column))),
-                          tuple(sorted(self.limitations)), self.lookup_limitation)
+                          tuple(sorted(self.limitations)), self.lookup_limitation, self.contains_suspension)
 
 
 class _BudgetExceeded(Exception):
@@ -139,6 +141,8 @@ class _BudgetExceeded(Exception):
 class _Collector:
     def __init__(self, source: SourceIdentity, tree: ast.Module):
         self.source = source
+        self.tree = tree
+        self.definitions: Dict[ScopeId, ast.AST] = {}
         self.blocks: list[_Block] = []
         self.sites: dict[SourceSpan, Tuple[ScopeId, Optional[str]]] = {}
         self.visits = self.depth = 0
@@ -231,6 +235,7 @@ class _Collector:
     def declaration(self, node, enclosing, stmt):
         kind = "class" if isinstance(node, ast.ClassDef) else "function"
         block = self.block(kind, self.span(node), enclosing)
+        self.definitions[block.identity] = node
         symbol = None
         if node in self.indexed_functions:
             symbol = SymbolId("python", self.source.file, node.name,
@@ -294,7 +299,13 @@ class _Collector:
         if name in _FLOW:
             self.operation(block, _FLOW[name], node, stmt)
         if name in _EFFECT:
-            self.operation(block, _EFFECT[name], node, stmt)
+            effect = _EFFECT[name]
+            self.operation(block, effect, node, stmt)
+            if effect == "suspension":
+                # Local annotations are unevaluated, but their direct
+                # suspension syntax still affects the compiler's function
+                # classification. Independent child scopes have no owner link.
+                (block.annotation_owner or block).contains_suspension = True
         if isinstance(node, ast.Call):
             base = node.func
             while isinstance(base, ast.Attribute):
@@ -405,6 +416,8 @@ class _Collector:
 class _IndexedFile:
     def __init__(self, collector: _Collector):
         self.module = collector.module.identity
+        self.tree = collector.tree
+        self.definitions = collector.definitions
         self.scopes = {block.identity: block.freeze(self.module) for block in collector.blocks}
         self.sites = collector.sites
 

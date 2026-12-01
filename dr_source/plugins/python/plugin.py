@@ -7,6 +7,7 @@ from dr_source.core.context import AnalysisContext
 from dr_source.core.diagnostics import ResolutionDiagnosticConflict
 from dr_source.core.knowledge_base import KnowledgeBaseLoader
 from .binding_evidence import ImportEnvironment, ModuleEvidence, QueryKind, SourceSpan
+from .call_binding import CallEnvironment, InvocationContext, observe_call
 from .lexical_facts import LexicalObservation
 from .taint_visitor import PythonTaintVisitor
 from .project_context import PythonProjectContext
@@ -69,6 +70,13 @@ class PythonAstAnalyzer(AnalyzerPlugin):
             return LexicalObservation(limitation="no_sealed_analysis")
         source = self.python_context.module_evidence.sources.get(span.file)
         return self.python_context.lexical_evidence.query(span, files[1], source)
+
+    def _call_binding(self, span: SourceSpan, environment: CallEnvironment, invocation: InvocationContext):
+        context = self.analysis_context
+        if context is None or self.python_context is None:
+            return None
+        files = context._indexing._current_files_for(self, span.file)
+        return observe_call(self.python_context, context.project_index, files, span, environment, invocation)
 
     def analyze(self, file_path: str) -> List[Vulnerability]:
         findings = []

@@ -19,7 +19,6 @@ def test_production_lexical_controls(id, lookup):
     report = run([id], reference="M04")
     row, = report["cases"]
     record = report["semantic"]["cases"][id]
-    assert record["decision"] == "unavailable"
     assert record["observation"] is not None, "production lexical facts unavailable"
     assert record["observation"]["lexical"]["lookup"] == lookup
     assert record["observation"]["lexical"]["scope"] == row["lexical"]["scope"]
@@ -281,7 +280,7 @@ def test_class_body_fallback_is_distinct_from_method_lookup(scan_facts):
     assert (method.route, method.class_namespace_first, method.builtin_fallback) == ("global", False, True)
 
 
-def test_full_reference_structural_observations_keep_callable_decisions_unavailable():
+def test_full_reference_preserves_structural_observations():
     report = run([], reference="M04")
     assert report["execution_counts"] == {"completed": 66, "error": 0, "expected_index_failure": 2}
     assert report["semantic"]["acceptance"] == "fail"
@@ -291,11 +290,11 @@ def test_full_reference_structural_observations_keep_callable_decisions_unavaila
     assert structure["lookup_boundary"] == ["builtin-int"]
     assert structure["incorrect"] == structure["unavailable"] == []
     call_rows = [row for row in report["cases"] if row["query"]["kind"] == "call"]
-    assert {row["production_evidence"]["observation"]["decision"] for row in call_rows} == {"unavailable"}
-    assert all(row["production_evidence"]["observation"]["identity"] is None
-               and not row["production_evidence"]["invocation_context_verified"] for row in call_rows)
+    assert {row["production_evidence"]["observation"]["decision"] for row in call_rows} == {
+        "justified", "unbound", "unknown", "unsupported",
+    }
     call_metrics = report["semantic"]["domains"]["call"]
-    assert (call_metrics["lexical_sites"], call_metrics["unavailable"], call_metrics["justified"]) == (43, 44, 0)
+    assert (call_metrics["lexical_sites"], call_metrics["unavailable"], call_metrics["justified"]) == (43, 0, 16)
 
 
 def test_conditional_declaration_does_not_fabricate_shared_symbol(scan_facts):

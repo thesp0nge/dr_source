@@ -258,6 +258,25 @@ class ModuleEvidence:
             return outcome("unknown", "unverified_requester_entry", "fresh root-level application entry not established")
         if not site.clear_prefix:
             return outcome("unknown", "unverified_request_prefix", "prior statements may affect the import environment")
+        return self._resolve_site(site, environment, files)
+
+    def _resolve_site(self, site: ImportSite, environment: ImportEnvironment,
+                      files: Tuple[frozenset[str], frozenset[str]]) -> ProviderEvidence:
+        """Resolve the provider portion of an already checked import operation."""
+        selected, completed = files
+        required = [site.span.file]
+        discovered = []
+        coverage = Coverage("complete", "established")
+
+        def outcome(decision, reason, detail, compatible=()):
+            limitation = ("unsupported_semantics" if decision == "unsupported" else
+                          "resource_exhaustion" if reason == "resource_exhaustion" else "missing_evidence")
+            return ProviderEvidence(environment, decision, reason, site,
+                                    Coverage(coverage.indexing, coverage.import_environment,
+                                             (Limitation(limitation, detail),) if detail else (),
+                                             tuple(required)),
+                                    discovered=tuple(discovered), compatible=compatible)
+
         parts = tuple(site.module.split("."))
         if len(parts) > _MAX_MODULE_DEPTH:
             return outcome("unknown", "resource_exhaustion", "module nesting limit exceeded")
@@ -311,6 +330,9 @@ class ModuleEvidence:
         provider = self.provider(span, environment, files, kind)
         if kind == "provider":
             return provider
+        return self._member(provider, index)
+
+    def _member(self, provider: ProviderEvidence, index: ProjectIndex) -> MemberEvidence:
         site = provider.site
         candidates = ()
         if site is not None and site.member not in (None, "*"):

@@ -10,6 +10,10 @@ and this project adheres to
 
 ### Added
 
+- Observation-only bounded Python call binding for supported straight-line
+  prefixes and direct invocation frames, with evidence separate from legacy
+  selections and vulnerability findings.
+
 - Observation-only Python lexical scope, binding syntax, and ordered effect
   facts. The semantic benchmark can measure these facts independently of
   callable resolution.

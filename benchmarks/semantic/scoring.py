@@ -119,7 +119,7 @@ def validate_observations(payload, cases):
             lexical = record["lexical"]
             # A frontend can expose lexical facts before it can establish a
             # reaching value or call decision.
-            if lexical is not None or decision != "unavailable":
+            if lexical is not None or decision in ("justified", "unbound"):
                 fields(lexical, "scope", "lookup", "context")
                 fields(lexical["scope"], "kind", "line", "column")
                 if (lexical["scope"]["kind"] not in ("module", "function", "class")
@@ -131,6 +131,19 @@ def validate_observations(payload, cases):
         allowed = (*REASONS["unknown"], "resource_exhaustion", "other") if decision == "unknown" else (
             (*REASONS["unsupported"], "other") if decision == "unsupported" else
             ("proof_grade_resolver_not_available",) if decision == "unavailable" else REASONS[decision])
+        if kind == "call":
+            if decision == "unknown":
+                allowed += ("incomplete_registration", "source_changed", "unverifiable_source",
+                            "unestablished_environment", "unknown_callable_value", "unsupported_execution_prefix",
+                            "unverified_exported_member", "module_collision", "competing_interpreter_provider",
+                            "lexical_resource_exhaustion", "lexical_facts_unavailable", "call_span_not_indexed",
+                            "unsupported_annotation_scope", "unsupported_type_parameter_scope",
+                            "unsupported_callable_expression", "special_class_capture", "private_name_mangling",
+                            "unclassified_binding", "unverified_nonlocal_owner", "unverified_ast_shape")
+            elif decision == "unsupported":
+                allowed += ("unsupported_definition", "unsupported_execution_prefix",
+                            "unsupported_callable_expression", "unsupported_type_parameter_scope",
+                            "unsupported_annotation_scope")
         if record["reason"] not in allowed or (record["detail"] is not None and not nonempty(record["detail"])):
             raise ValueError(f"{id}: invalid decision reason or detail")
         if (decision == "justified") != (record["identity"] is not None):

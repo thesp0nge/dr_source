@@ -642,7 +642,7 @@ def test_m04_real_scanner_characterizes_without_fabricating(lexical_cases):
     result = run(ids, reference="M04")
     assert result["execution_valid"]
     assert result["semantic"]["acceptance"] == "partial"
-    assert result["semantic"]["local_result"] == "fail"
+    assert result["semantic"]["local_result"] == "pass"
     rows = {row["id"]: row for row in result["cases"]}
     for id, model in [("builtin-int", "sanitizer_name_match"), ("local-int", "sanitizer_name_match"),
                       ("html-parameter", "html_transformation_match")]:
@@ -654,7 +654,8 @@ def test_m04_real_scanner_characterizes_without_fabricating(lexical_cases):
         stacks = [obs["context"]["invocations"] for obs in row["legacy"]["attempts"]]
         assert {stack[0]["line"] for stack in stacks if stack} == {6, 7}
         evidence = row["production_evidence"]
-        assert evidence["observation"]["decision"] == "unavailable"
+        assert evidence["observation"]["decision"] == "unknown"
+        assert evidence["observation"]["reason"] == "unknown_parameter"
         assert evidence["observation"]["lexical"]["context"] == row["lexical"]["context"]
         assert evidence["invocation_context_verified"] is False
     assert rows["same-line-calls"]["query"]["span"]["column"] == 0

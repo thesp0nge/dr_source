@@ -279,3 +279,135 @@ was reproduced byte-for-byte with SHA-256
 `c7ed089e7e3eee40c28db86bca7b37bd1d0661b8bde093901dd7973619235afb`.
 Its case payloads match M04.2. The measurement label and engine digest
 identify the refinement separately.
+
+## M04.3 bounded call binding
+
+The private call observer uses a query-local abstract state with distinct
+project declarations, canonical builtin identity, module references, unknown
+values, non-callable constants, and absent slots. Its immutable observations
+carry source and scope anchors, required files, checked prefix operations,
+import provenance, and proven frame edges. Raw candidate discovery remains
+separate from compatible targets. No legacy selection feeds the interpreter.
+
+The interpreter checks the actual indexed statement tree in source order.
+It advances across a leading docstring, ordinary synchronous function
+declarations, supported single imports, direct name copies and constant
+assignments, plain deletions with known slots, bare local annotations,
+`pass`, and lexical directives. Unsupported effects stop the prefix.
+The queried callable is read before evaluating its arguments. The model
+does not infer effects for an earlier call, including an earlier call on
+the same line. Class execution, definition-time effects, generic
+environments, asynchronous functions, generators, and control-flow joins
+remain outside the proof subset.
+
+A shared provider subquery checks directories, conflicts, source snapshots,
+registration, and provider initialization. The historical import adapter
+still checks its own requester prefix. For call binding, the interpreter
+checks a fresh root entry and every earlier operation before applying the
+provider subquery. It never advances past a failed or opaque import.
+Package-member call proofs decline because submodule loading can replace
+package attributes. Dotted module providers remain subject to ancestor
+initialization checks. Only the explicit ordinary loader and builtin
+environment are configured by the benchmark adapter. Free-form invocation
+premises are retained as declarations and do not certify effects.
+
+An invocation proof checks each exact anchor in its active frame and
+requires an ordinary same-file function with a zero-argument call and no
+parameters. Only active enclosing frames may supply captured bindings.
+Reordered, stale, escaping, incompatible or reentrant frames decline.
+Cross-file and parameter-carrying contexts may be reported unknown with
+declared provenance. An unknown parameter yields no verified invocation
+path. Source snapshots and completed registration are rechecked within
+the first sealed analysis. The initial limits are 128 prefix steps, 128
+state bindings, four frame anchors, 32 required files, 32 candidate
+declarations and 4,096 project symbols, alongside the underlying lexical
+and provider budgets.
+
+For `builtin-int`, production retains module lookup and potential builtin
+fallback. The exact builtin identity also needs absence of a shadowing
+binding under the verified prefix and the declared ordinary builtins
+assumption. The benchmark projects the resulting canonical identity into
+its `builtin` label only after proof and retains the structural route
+separately. This changes neither sanitizer matching nor any other consumer.
+
+### M04 acceptance evidence
+
+All 44 pinned call contexts produce the expected independent decision and
+reason, with all 16 exact identities and all 13 unbound reads proved.
+The full gate remains unaccepted on 12 legacy assessments:
+`global-import-after-def`, `global-rebind-before-invoke`,
+`bare-local-annotation`, `later-local-write`, `late-augmented`,
+`late-delete`, `late-destructure`, `late-local-def`, `late-local-import`,
+`late-loop-target`, `late-walrus`, and `late-with-target`.
+Their selected legacy claims were observed only on static body visits.
+None has the required ordered invocation anchors. The adapter reports
+`no_applicable_invocation_claim` and leaves the assessment unset. It does
+not attach the proved semantic frame to a legacy attempt. Review whether
+a future reference should explicitly separate static legacy import claims
+from invocation-qualified assessments. No pinned labels or expectations
+were changed in this mission.
+
+The adapter can independently invalidate the *basis* of a static explicit
+import claim when a parameter owns the lexical name. For the unverified
+external import, the name-only legacy fallback has an invalid basis.
+Neither observation contradicts the actual unknown runtime object.
+Concrete confirmations or contradictions compare only applicable
+selected attempts with exact source and ordered frame attribution.
+
+The separate [M04.3 development measurement](baselines/mission-04.3-working-tree.json)
+was reproduced byte-for-byte, SHA-256
+`3424a1678930eb11546465497a7d03b6f3f890e9bc2b3e55fb455114b9b7f3ef`.
+All provider/member, legacy, independent harness, and finding payloads
+matched the preceding reference. The recorded full gate remains FAIL
+because of the missing applicable legacy frame claims.
+
+On local CPython 3.9.6, nine warm indexing runs on the same 47 archived
+sources had medians of 271.0 ms for M04.2.1 and 275.5 ms for this engine.
+The earlier lexical indexing cost remains separate. The median of 300
+queries in sealed Scanner analysis for a supported cross-file import was
+181.5 µs, including snapshot and provider checks. A static applicability
+probe of 48 current engine Python files found 2,143 indexed call sites. It
+declared no body invocation anchors and made no exact claims. Of those
+sites, 2,133 were unknown and ten declined class execution. These counts
+measure the narrow proof boundary under the probe assumptions.
+
+### M04.3.1 ordinary frames and prefix completion
+
+Generator classification follows the owning function's compiler scope.
+Suspension syntax in a local annotation marks that function even though the
+annotation is unevaluated. A nested function or lambda body has independent
+classification. Ordinary direct-frame proof declines generator definitions.
+Focused Scanner tests independently check compiled code-object flags without
+executing the fixtures.
+
+An absent RHS name and an unverified RHS lookup both stop prefix execution,
+with distinct evidence. The evaluator leaves implicit special module names
+unverified. A binding known present in the declared ordinary builtin
+namespace may be copied without claiming its identity. The evaluator
+continues to distinguish those values from absent slots, known non-callable
+values, and justified callable identities. Callable lookup still precedes
+argument evaluation.
+
+The 12 original legacy assessments remain unavailable in their invocation
+contexts. Each case had 19 static attempts selecting `service.py:1 render`
+with `explicit_project_binding` origin and an empty invocation stack. The
+ten unbound-local cases independently establish a lexical basis mismatch.
+That fact does not supply an invocation-qualified target assessment.
+Neither global case establishes a separate lexical basis mismatch.
+
+The original 2,143-site applicability probe recorded 1,305
+`unknown_invocation`, 655 `unknown_parameter`, 75
+`unsupported_callable_expression` results classified unknown, 64
+`unestablished_environment`, 19 `unverified_external_provider`, 15
+`unknown_enclosing_value`, and ten `unsupported_class_execution`.
+The probe requested fresh module entry for module-level sites. It requested
+no abstract module entries or body invocation anchors. The 64 environment
+declines represent unestablished fresh entry. No result had an opaque
+execution prefix, unsupported lexical environment, or resource limit as its
+reported first blocker.
+
+Two expanded runs produced the byte-identical [M04.3.1 development
+measurement](baselines/mission-04.3.1-working-tree.json), SHA-256
+`54e9d4e90390c5c6149bee507c429c8b1c16f222c2cfd01df912b0f6da17fbc4`.
+Its case payloads match M04.3. The measurement label and engine digest
+identify the refinement separately.

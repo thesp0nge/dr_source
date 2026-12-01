@@ -23,12 +23,13 @@ from benchmarks.precision.runner import (DEPENDENCIES, HASH_SEED, ROOT, RULES, S
 from dr_source.core.knowledge_base import KnowledgeBaseLoader
 from dr_source.core.project_index import ProjectIndex
 from dr_source.plugins.python.binding_evidence import ImportEnvironment, MemberEvidence, SourceSpan
+from dr_source.plugins.python.call_binding import Builtin, CallEnvironment, InvocationContext
 from dr_source.plugins.python.plugin import PythonAstAnalyzer
 from dr_source.plugins.python.taint_visitor import PythonTaintVisitor
 
 from .lexical import lexical_digest, load_lexical
 from .manifest import MANIFEST, identity_key, load_manifest, span_for, validate_span
-from .scoring import SCHEMA_VERSION, score_legacy, score_semantic, verify_controls
+from .scoring import SCHEMA_VERSION, _attribute_legacy_attempt, score_legacy, score_semantic, verify_controls
 
 ANALYZERS = {"python_ast": "dr_source.plugins.python.plugin:PythonAstAnalyzer"}
 
@@ -110,45 +111,142 @@ def serialize_observation(evidence, case, relative, declaration_identity):
     }
 
 
-def lexical_observation(plugin, request, case_id):
-    span = dict(request["span"])
-    span["file"] = str(request["project"] / span["file"])
-    observed = plugin._lexical_facts(SourceSpan(**span))
+def _source_span(project, span):
+    return SourceSpan(**{**span, "file": str(project / span["file"])})
+
+
+def call_observation(plugin, request, case_id):
+    project = request["project"]
+    assumptions = request["assumptions"]
+    declared = request["invocation_context"]
+    ordinary = (assumptions["python"] == "Python 3.9+ ordinary source loader, fresh module cache"
+                and assumptions["environment"] == "Single fixture import root, standard builtins and no custom hooks. External providers are unverified."
+                and assumptions["effects"] == "No out-of-fixture mutation. Written effects retain ordinary Python semantics.")
+    imports = ImportEnvironment(
+        str((project / assumptions["import_root"]).resolve()), sys.version_info[:2], ordinary,
+        "fresh_top_level" if declared["entry"] != "unknown_invocation" else "unknown",
+    )
+    invocation = InvocationContext(declared["entry"], tuple(_source_span(project, span) for span in declared["frames"]))
+    proof = plugin._call_binding(_source_span(project, request["span"]), CallEnvironment(imports, ordinary),
+                                 invocation)
+    observed = proof.lexical
+
+    def relative(file):
+        return Path(file).relative_to(project).as_posix()
+
+    def span_identity(span):
+        return {**asdict(span), "file": relative(span.file)} if span else None
 
     def scope_identity(scope):
         if scope is None:
             return None
-        return {"kind": scope.kind, **{
-            **asdict(scope.span), "file": Path(scope.source.file).relative_to(request["project"]).as_posix()
-        }, "sha256": scope.source.sha256}
+        return {"kind": scope.kind, **span_identity(scope.span), "sha256": scope.source.sha256}
 
-    scope = observed.scope
+    def target_identity(target):
+        if isinstance(target, Builtin):
+            return {"kind": "builtin", "module": "builtins", "name": target.name}
+        if target is None:
+            return None
+        span = target.scope.span
+        owner = target.owner
+        names = []
+        indexed = plugin.python_context.lexical_evidence._files[span.file]
+        while owner.kind != "module":
+            node = indexed.definitions[owner]
+            names.append(node.name)
+            owner = indexed.scopes[owner].parent
+        return {"kind": "function", "name": target.name, "file": relative(span.file),
+                "line": span.line, "column": span.column, "owner": ".".join(reversed(names)) or None}
+
     lexical = None
+    scope = observed.scope
     if scope is not None and observed.route is not None:
         lexical = {
             "scope": {"kind": scope.identity.kind, "line": scope.identity.span.line,
                       "column": scope.identity.span.column},
-            "lookup": observed.route,
-            "context": request["invocation_context"],
+            "lookup": "builtin" if proof.decision == "justified" and isinstance(proof.target, Builtin) else observed.route,
+            "context": declared,
         }
     return {
         "observation": {
             "id": case_id, "query": {"kind": "call", "span": request["span"]},
-            "decision": "unavailable", "reason": "proof_grade_resolver_not_available",
-            "identity": None, "provider": None, "compatible": [], "discovered": [],
+            "decision": proof.decision, "reason": proof.reason,
+            "identity": target_identity(proof.target), "provider": None,
+            "compatible": [target_identity(item) for item in proof.compatible],
+            "discovered": [{"kind": "function", "name": item.name, "file": relative(item.file_path),
+                            "line": item.declaration_position[0], "column": item.declaration_position[1],
+                            "owner": item.owner} for item in proof.discovered],
             "legacy_assessment": None, "execution_errors": [], "lexical": lexical,
-            "detail": observed.limitation,
-            "coverage": {"indexing": "complete" if scope else "unavailable",
-                         "import_environment": "not_required", "limitations": []},
+            "detail": proof.detail,
+            "coverage": {"indexing": "complete" if proof.indexing_complete else "incomplete",
+                         "import_environment": "established" if proof.environment_established else "unknown",
+                         "limitations": ([{"kind": "unsupported_semantics" if proof.decision == "unsupported"
+                                           else "resource_exhaustion" if proof.reason in (
+                                               "resource_exhaustion", "lexical_resource_exhaustion")
+                                           else "missing_evidence",
+                                           "relevant": True, "detail": proof.detail or proof.reason}]
+                                         if proof.reason and proof.decision != "unbound" else [])},
         },
         "scope": scope_identity(scope.identity) if scope else None,
+        "target_scope": scope_identity(proof.target.scope) if proof.target and not isinstance(proof.target, Builtin) else None,
+        "declared_call_environment": {"root": relative(imports.root), "python_version": imports.python_version,
+                                      "ordinary_single_root": imports.ordinary_single_root,
+                                      "ordinary_builtins": proof.environment.ordinary_builtins,
+                                      "requester_entry": imports.requester_entry},
         "parent": scope_identity(scope.parent) if scope else None,
         "lookup_parent": scope_identity(scope.lookup_parent) if scope else None,
         "binding_scope": scope_identity(observed.binding_scope),
-        "name": observed.name, "builtin_fallback": observed.builtin_fallback,
+        "name": observed.name, "structural_lookup": observed.route, "builtin_fallback": observed.builtin_fallback,
         "builtin_spelling": observed.builtin_spelling, "class_namespace_first": observed.class_namespace_first,
-        "invocation_context_verified": False,
+        "parameter_lookup": bool(scope and observed.name in scope.parameters),
+        "invocation_context_verified": bool(proof.verified_frames
+                                            and len(proof.verified_frames) == len(invocation.anchors)
+                                            and proof.decision in ("justified", "unbound")),
+        "verified_frames": [{"anchor": span_identity(anchor), "scope": scope_identity(frame)}
+                            for anchor, frame in proof.verified_frames],
+        "required_files": [relative(file) for file in proof.required_files],
+        "origin": span_identity(proof.origin),
+        "prefix_operations": [span_identity(span) for span in proof.prefix_operations],
+        "imports": [{"module": site.module, "member": site.member, "alias": site.alias,
+                     "span": span_identity(site.span)} for site in proof.import_sites],
     }
+
+
+def assess_legacy(case, evidence, attempts, bypasses):
+    """Assess actual claims. Static visits cannot stand in for observed frames."""
+    claims = [(i, attempt) for i, attempt in enumerate(attempts) if attempt["selected"] is not None]
+    applicable = [(i, attempt) for i, attempt in claims if _attribute_legacy_attempt(case, attempt) == "matching"]
+    observation = evidence["observation"]
+    if evidence["parameter_lookup"] and observation["reason"] == "unknown_parameter":
+        invalid = [i for i, attempt in claims if attempt["origin"] == "explicit_project_binding"
+                   and attempt["span"] == case["query"]["span"]]
+        if invalid:
+            return "binding_basis_invalidated", {"basis": "parameter_shadows_import", "attempts": invalid}
+    if observation["reason"] == "unverified_external_provider" and evidence["imports"]:
+        site = evidence["imports"][-1]
+        local_name = site["alias"] or site["member"] or site["module"].split(".")[0]
+        if site["span"] == evidence["origin"] and local_name == evidence["name"]:
+            invalid = [i for i, attempt in applicable if attempt["origin"] == "candidate_backed"]
+            if invalid:
+                return "binding_basis_invalidated", {
+                    "basis": "external_import_excludes_name_inference", "attempts": invalid,
+                }
+    if not applicable:
+        if claims:
+            return None, {"basis": "no_applicable_invocation_claim", "attempts": []}
+        if bypasses or attempts:
+            return "not_applicable", {"basis": "no_selected_legacy_target", "attempts": []}
+        return None, {"basis": "no_legacy_observation", "attempts": []}
+    target = observation["identity"]
+    decision = observation["decision"]
+    assessment = "undetermined"
+    if decision == "unbound":
+        assessment = "target_contradicted"
+    elif decision == "justified":
+        agreements = {attempt["selected"] == target for _, attempt in applicable}
+        if len(agreements) == 1:
+            assessment = "confirmed" if agreements.pop() else "target_contradicted"
+    return assessment, {"basis": "exact_site_and_invocation", "attempts": [i for i, _ in applicable]}
 
 
 def summarize_lexical(results):
@@ -160,12 +258,12 @@ def summarize_lexical(results):
         expected = row["lexical"]
         if observation is None:
             missing.append(row["id"])
-        elif observation == expected:
-            exact.append(row["id"])
-        elif (observation["scope"] == expected["scope"] and observation["lookup"] == "module"
+        elif (observation["scope"] == expected["scope"] and evidence["structural_lookup"] == "module"
               and expected["lookup"] == "builtin" and evidence["builtin_fallback"]
               and evidence["builtin_spelling"]):
             boundaries.append(row["id"])
+        elif observation == expected:
+            exact.append(row["id"])
         else:
             incorrect.append(row["id"])
     return {"contexts": len(rows), "exact": exact, "lookup_boundary": boundaries,
@@ -292,7 +390,7 @@ def observe_case(case, fixture, temporary):
     def analyze(plugin, path):
         if relative(path) == request["span"]["file"]:
             if lexical_query:
-                observations.append(lexical_observation(plugin, request, case["id"]))
+                observations.append(call_observation(plugin, request, case["id"]))
             elif request["kind"] != "call":
                 evidence = production_observation(plugin, request)
                 if evidence is not None:
@@ -402,11 +500,17 @@ def observe_case(case, fixture, temporary):
             errors.append({"stage": "control", "file": request["span"]["file"],
                            "reason": "production indexing evidence disagrees with harness",
                            "injected": False})
-    if lexical_query and semantic_evidence and semantic_evidence["scope"]:
-        file = request["span"]["file"]
-        if file not in registered["acknowledged_files"] or file not in registered["successful_files"]:
-            errors.append({"stage": "control", "file": file,
-                           "reason": "lexical evidence disagrees with indexing receipts", "injected": False})
+    attempts.sort(key=identity_key)
+    if lexical_query and semantic_evidence:
+        assessment, provenance = assess_legacy(case, semantic_evidence, attempts, bypasses)
+        observation = semantic_evidence["observation"]
+        observation["legacy_assessment"] = assessment
+        semantic_evidence["legacy_assessment_provenance"] = provenance
+        complete_files = set(registered["acknowledged_files"]) & set(registered["successful_files"])
+        if (observation["coverage"]["indexing"] == "complete"
+                and not set(semantic_evidence["required_files"]) <= complete_files):
+            errors.append({"stage": "control", "file": request["span"]["file"],
+                           "reason": "call proof disagrees with indexing receipts", "injected": False})
     receipt = {"errors": errors, "fault": fault_evidence, "index_order": index_order}
     if not verify_controls(case, receipt):
         errors.append({"stage": "control", "file": None, "reason": "declared indexing control did not hold",
@@ -464,7 +568,7 @@ def run(case_ids, *, reference="M03.2"):
                    for case in selected]
     return {
         "schema_version": SCHEMA_VERSION,
-        "measurement": "mission-04.2.1-development" if lexical else "mission-03.2-development",
+        "measurement": "mission-04.3.1-development" if lexical else "mission-03.2-development",
         "execution_valid": all(row["execution"] != "error" for row in results),
         "execution_counts": {status: sum(row["execution"] == status for row in results)
                              for status in ("completed", "expected_index_failure", "error")},
