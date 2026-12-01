@@ -6,6 +6,7 @@ from dr_source.api import AnalyzerPlugin, Vulnerability
 from dr_source.core.context import AnalysisContext
 from dr_source.core.diagnostics import ResolutionDiagnosticConflict
 from dr_source.core.knowledge_base import KnowledgeBaseLoader
+from .binding_evidence import ImportEnvironment, ModuleEvidence, QueryKind, SourceSpan
 from .taint_visitor import PythonTaintVisitor
 from .project_context import PythonProjectContext
 
@@ -27,11 +28,14 @@ class PythonAstAnalyzer(AnalyzerPlugin):
     def index(self, file_path: str, project_index: Any):
         """Register top-level Python functions for inter-file analysis."""
         try:
-            with open(file_path, "r", encoding="utf-8", errors="ignore") as source:
-                tree = ast.parse(source.read(), filename=file_path)
+            with open(file_path, "rb") as source:
+                raw = source.read()
+            tree = ast.parse(raw.decode("utf-8", errors="ignore"), filename=file_path)
             if self.python_context is None:
                 root = project_index.project_root or os.path.dirname(os.path.abspath(file_path))
                 self.python_context = PythonProjectContext(root)
+            if self.analysis_context is not None:
+                self.python_context.module_evidence.register(os.path.abspath(file_path), raw, tree)
             registered = self.python_context.register_file(file_path, tree)
             for node in tree.body:
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -43,6 +47,16 @@ class PythonAstAnalyzer(AnalyzerPlugin):
                 self.analysis_context._indexing.register(self, file_path)
         except (OSError, SyntaxError) as error:
             logger.error(f"Error indexing Python file {file_path}: {error}")
+
+    def _import_evidence(self, kind: QueryKind, span: SourceSpan, environment: ImportEnvironment):
+        """Query the current sealed Python scan. Legacy decisions never consume it."""
+        context = self.analysis_context
+        if context is None:
+            return None
+        modules = (self.python_context.module_evidence if self.python_context is not None
+                   else ModuleEvidence(context.project_root))
+        files = context._indexing._current_files_for(self, span.file)
+        return modules.query(kind, span, environment, files, context.project_index)
 
     def analyze(self, file_path: str) -> List[Vulnerability]:
         findings = []

@@ -113,7 +113,7 @@ and cannot detect all silent analyzer skips.
 
 ## Semantic input contract and scoring
 
-The future production adapter receives only the static project snapshot,
+The production adapter receives only the static project snapshot,
 query kind, source span, and declared environment and invocation assumptions.
 It derives actual import and callable spelling, lexical scope, provenance and
 candidate facts from source and production indexes. The scorer and harness
@@ -168,10 +168,10 @@ decision must independently decline with `incomplete_registration` and
 incomplete indexing coverage. A semantic self-report cannot establish an
 injection. Execution events from both channels are coalesced per case by
 stage, file and injection status. Unexpected errors take precedence and
-produce `invalid_execution` even without semantic observations. A valid
-full legacy run reports `unavailable` because the current engine has no
-ADR 0006 resolver. The runner never translates legacy `resolved` into a
-semantic claim.
+produce `invalid_execution` even without semantic observations. The historical legacy reports show `unavailable`. The M03.2 runner
+collects actual provider/member evidence, while call-site observations remain
+unavailable. The runner never translates legacy `resolved` into a semantic
+claim.
 
 ### Metrics
 
@@ -195,6 +195,84 @@ M03.2 requires all active labels, zero incorrect justified claims, zero
 justified M04 call targets, and zero unexpected execution failures. Keep the
 precision gate and resolution audit independent. M04 activates the call
 controls and their legacy claim assessments.
+
+## M03.2 production evidence
+
+The adapter calls the private Python import-evidence query from within
+Scanner's sealed analysis of the source containing the marked import. It
+normalizes the production decision, coverage, source-span and alias
+provenance, and provider/member identities. The same scan independently
+records expected, acknowledged and successfully indexed files. The adapter
+checks production coverage against those records. It passes no expected
+decisions or identities to the Python frontend. The legacy trace, diagnostic
+and finding collectors continue separately.
+
+The model assumes one explicitly declared source root under the running
+Python major/minor semantics. Native extensions, bytecode-only providers,
+competing pre-cached modules, external search roots, custom import hooks,
+and prior application mutation are excluded by the declared model.
+Ordinary Python can use builtin and frozen providers before filesystem
+sources. The query checks each requested module prefix against the target
+interpreter's builtin names and frozen-module predicate, without importing
+the provider or executing an initializer. A competing builtin or frozen
+provider leaves project compatibility unproven.
+
+Fresh application entry does not imply an empty interpreter module cache.
+Proof requires an explicitly declared fresh root-level requester and a
+supported statement prefix, such as an optional docstring and ordinary
+function definitions. Nested requesters decline even with an empty package
+initializer, since package entry is outside this proof model. Unknown prior
+application execution and unsupported statements before the import also
+decline. These checks concern requester entry separately from provider
+initialization. The adapter maps the pinned fixture's declared module-order
+invocation and root-level source to the fresh-entry model; it passes no
+expected result. The evidence retains the declared environment and entry
+context alongside the checked source/index facts. Coverage marked
+`established` means the declared model is applicable to the query. It does
+not verify an arbitrary live import environment or establish call binding.
+
+The frontend extracts facts once from the indexer's AST. Its proof subset
+admits empty initializers, an optional docstring, and uniquely named direct
+synchronous function declarations without decorators, defaults, annotations
+or type parameters. The same checks apply to the provider and any relevant
+package ancestor. Special module attributes, executable initialization,
+namespace packages, relative imports without an anchor and unverified
+external providers decline. Package member absence remains uncertain because
+a submodule may satisfy the import. There is no missing-member proof for
+implicit module attributes.
+
+The query requires the requesting source and each relevant provider to be
+present in the sealed current-scan ledger, acknowledged and successfully
+indexed. A retained module path and partially registered declarations
+cannot substitute for completion. Fresh queries reread relevant bounded
+sources and compare byte digests. They decline unsupported encodings,
+invalid compiler input, changed sources, non-regular files, and reused
+Scanner state. Compilation checks source validity without executing modules.
+The model accepts UTF-8 sources up to 1 MiB and module names up to 32
+components. These checks assume a stable source snapshot rather than
+providing an atomic filesystem snapshot.
+
+The [M03.2 development measurement](baselines/mission-03.2-working-tree.json)
+passes all 24 active expectations, including six exact proofs and both
+collision controls. The 11 deferred M04 call sites remain unavailable. The separate
+[M03.2.1 development measurement](baselines/mission-03.2.1-working-tree.json)
+records the import-environment and requester-entry refinement. It adds the
+declared environment to semantic provenance and updates the engine identity.
+The pinned decisions, legacy observations, and harness outcomes are unchanged.
+The original M03.2 report is preserved byte-for-byte.
+Both independently injected indexing faults are recorded. The development
+measurement identifies the modified engine by its worktree content digest
+and retains package metadata at 0.173.0.
+
+On the development checkout, 46 Python files under `dr_source/` were
+inspected. The ordinary layout check recognized 32 modules and nine package
+initializers. Nine files met the initialization subset, all package
+initializers. The first blocker in the other 37 was `import` (35) or
+`from ... import ...` (two). In 11 warm local indexing comparisons, median
+Python indexing time was about 68.4 ms with fact extraction disabled and
+90.6 ms with it enabled. The median of 300 repeated supported dotted-member
+queries inside a sealed Scanner analysis was about 201 µs. These are local
+applicability and overhead observations, independent of vulnerability accuracy.
 
 ## Historical measurement
 

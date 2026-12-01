@@ -8,6 +8,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Observation-only Python module-provider and exported-member evidence for
+  the bounded ordinary source-loader model. The semantic benchmark now
+  validates actual provider and member decisions against independent labels.
+
 ## [0.173.0] - 2026-11-30
 
 ### Added

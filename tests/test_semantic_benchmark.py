@@ -237,7 +237,7 @@ def test_legacy_collision_order_shadowing_and_span():
                   "local-dispatch", "legacy-external-finding"])
     assert report["execution_valid"] is True
     assert report["semantic"]["acceptance"] == "partial"
-    assert report["semantic"]["local_result"] == "unavailable"
+    assert report["semantic"]["local_result"] == "pass"
     rows = {row["id"]: row for row in report["cases"]}
     for id, path in [("collision-module-first", "service.py"), ("collision-package-first", "service/__init__.py")]:
         legacy = rows[id]["legacy"]
@@ -506,3 +506,17 @@ def test_legacy_scores_by_exact_case_population(cases):
         score_legacy(subset, rows + rows[:1])
     with pytest.raises(ValueError, match="population"):
         score_legacy(subset, [*rows[:1], {**rows[1], "id": "unexpected"}])
+
+
+def test_real_production_semantic_acceptance():
+    report = run([])
+    assert report["semantic"]["acceptance"] == "pass", report["semantic"]["domains"]
+    assert report["semantic"]["measurement_scope"] == "full"
+    assert report["execution_counts"] == {"completed": 33, "expected_index_failure": 2, "error": 0}
+    domains = report["semantic"]["domains"]
+    assert domains["provider"]["must_justify_satisfied"] == 1
+    assert domains["member"]["must_justify_satisfied"] == 5
+    assert domains["provider"]["ambiguous_exact"] == 2
+    assert domains["call"]["deferred"] == domains["call"]["unavailable"] == 11
+    assert sum(domain["active_unsatisfied"] for domain in domains.values()) == 0
+    assert sum(domain["incorrect_justified"] for domain in domains.values()) == 0

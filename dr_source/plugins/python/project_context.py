@@ -4,6 +4,7 @@ import os
 from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 
+from .binding_evidence import ModuleEvidence
 from .subprocess_model import SubprocessBindings
 
 logger = logging.getLogger(__name__)
@@ -22,6 +23,7 @@ class PythonProjectContext:
 
     def __init__(self, project_root: str):
         self.project_root = os.path.normpath(os.path.abspath(project_root))
+        self.module_evidence = ModuleEvidence(self.project_root)
         self.subprocess_bindings = SubprocessBindings(self.project_root)
         self.file_modules: Dict[str, str] = {}
         self.module_files: Dict[str, str] = {}

@@ -1,4 +1,4 @@
-"""Characterize real legacy Python resolution without executing fixture code."""
+"""Observe production Python import evidence and legacy resolution in Scanner."""
 
 import argparse
 import ast
@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from dataclasses import asdict
 from pathlib import Path
 from unittest.mock import patch
 
@@ -21,6 +22,7 @@ from benchmarks.precision.runner import (DEPENDENCIES, HASH_SEED, ROOT, RULES, S
                                          git, serialized_finding)
 from dr_source.core.knowledge_base import KnowledgeBaseLoader
 from dr_source.core.project_index import ProjectIndex
+from dr_source.plugins.python.binding_evidence import ImportEnvironment, MemberEvidence, SourceSpan
 from dr_source.plugins.python.plugin import PythonAstAnalyzer
 from dr_source.plugins.python.taint_visitor import PythonTaintVisitor
 
@@ -47,12 +49,70 @@ def source_module(request):
     return "." * node.level + (node.module or "") if isinstance(node, ast.ImportFrom) else node.names[0].name
 
 
+def production_observation(plugin, request):
+    assumptions = request["assumptions"]
+    project = request["project"]
+    span = dict(request["span"])
+    span["file"] = str(project / span["file"])
+    # Opt into the ordinary loader model only for the declared fixture environment.
+    ordinary = (
+        assumptions["python"] == "Python 3.9+ ordinary source loader, fresh module cache"
+        and assumptions["environment"] == "Single fixture import root, standard builtins and no custom hooks. External providers are unverified."
+        and assumptions["effects"] == "No out-of-fixture mutation. Written effects retain ordinary Python semantics."
+    )
+    fresh_entry = (
+        Path(request["span"]["file"]).parent == Path(".")
+        and assumptions["invocation"] == "Execute module statements in source order; inspect only the marked query."
+    )
+    environment = ImportEnvironment(str((project / assumptions["import_root"]).resolve()),
+                                    sys.version_info[:2], ordinary,
+                                    "fresh_top_level" if fresh_entry else "unknown")
+    return plugin._import_evidence(request["kind"], SourceSpan(**span), environment)
+
+
+def serialize_observation(evidence, case, relative, declaration_identity):
+    def provider_identity(provider):
+        return {**asdict(provider), "file": relative(provider.file)} if provider else None
+
+    member = isinstance(evidence, MemberEvidence)
+    provider = evidence.provider if member else evidence
+    identity = declaration_identity if member else provider_identity
+    coverage = evidence.coverage
+    observation = {
+        "id": case["id"], "query": case["query"], "decision": evidence.decision,
+        "identity": identity(evidence.identity), "provider": provider_identity(provider.identity) if member and evidence.identity else None,
+        "discovered": [identity(item) for item in evidence.discovered],
+        "compatible": [identity(item) for item in evidence.compatible],
+        "reason": evidence.reason, "detail": None, "legacy_assessment": None,
+        "coverage": {"indexing": coverage.indexing, "import_environment": coverage.import_environment,
+                     "limitations": [{**asdict(item), "relevant": True} for item in coverage.limitations]},
+        "execution_errors": [],
+    }
+    # The scorer's schema is unchanged. Preserve production provenance next to its input.
+    site = asdict(provider.site) if provider.site else None
+    if site:
+        site["span"]["file"] = relative(provider.site.span.file)
+    environment = asdict(provider.environment)
+    environment["root"] = relative(provider.environment.root)
+    return {
+        "observation": observation, "import_site": site, "declared_environment": environment,
+        "required_files": [relative(path) for path in coverage.required_files],
+        "provider_evidence": {
+            "decision": provider.decision, "reason": provider.reason,
+            "identity": provider_identity(provider.identity),
+            "discovered": [provider_identity(item) for item in provider.discovered],
+            "compatible": [provider_identity(item) for item in provider.compatible],
+        },
+    }
+
+
 def observe_case(case, fixture, temporary):
     """Each wrapper delegates to the existing Scanner or visitor."""
     target = temporary.resolve() / "project"
     shutil.copytree(fixture, target)
     database = target.parent / "db"
-    queried_module = source_module(adapter_request(case, target))
+    request = adapter_request(case, target)
+    queried_module = source_module(request)
     fault = case["fault"]
     attempts, bypasses, errors, stack, index_order = [], [], [], [], []
     injected = []
@@ -64,6 +124,8 @@ def observe_case(case, fixture, temporary):
     original_simulate = PythonTaintVisitor._simulate_call
     original_visit = PythonTaintVisitor.visit_Call
     original_index = PythonAstAnalyzer.index
+    original_analyze = PythonAstAnalyzer.analyze
+    observations = []
     original_register = ProjectIndex.register_function
     original_sinks = KnowledgeBaseLoader.get_lang_ast_sinks
 
@@ -140,6 +202,13 @@ def observe_case(case, fixture, temporary):
             inject(fault["stage"])
         return original_register(project_index, name, path, *args, **kwargs)
 
+    def analyze(plugin, path):
+        if request["kind"] != "call" and relative(path) == request["span"]["file"]:
+            evidence = production_observation(plugin, request)
+            if evidence is not None:
+                observations.append(serialize_observation(evidence, case, relative, identity))
+        return original_analyze(plugin, path)
+
     def ordered(iterable, *args, **kwargs):
         if kwargs.get("desc") == "Indexing project":
             iterable = sorted(iterable, key=lambda path: (relative(path) != case["first_index"], relative(path)))
@@ -159,6 +228,7 @@ def observe_case(case, fixture, temporary):
                 patch.object(PythonTaintVisitor, "_simulate_call", simulate), \
                 patch.object(PythonTaintVisitor, "visit_Call", visit), \
                 patch.object(PythonAstAnalyzer, "index", index), \
+                patch.object(PythonAstAnalyzer, "analyze", analyze), \
                 patch.object(ProjectIndex, "register_function", register), \
                 patch.object(driver, "tqdm", ordered):
             scanner = driver.Scanner(str(target), timeout=10)
@@ -226,6 +296,20 @@ def observe_case(case, fixture, temporary):
         fault_evidence = {**fault, "triggered": len(injected) == 1 and injected_count == 1,
                           "registration": registration,
                           "acknowledged": fault["file"] in registered["acknowledged_files"]}
+    semantic_evidence = observations[0] if len(observations) == 1 else None
+    if request["kind"] != "call":
+        mismatch = semantic_evidence is None
+        if semantic_evidence is not None:
+            observed = semantic_evidence["observation"]
+            complete_files = set(registered["acknowledged_files"]) & set(registered["successful_files"])
+            required = set(semantic_evidence["required_files"])
+            indexing = observed["coverage"]["indexing"]
+            mismatch = (indexing == "complete" and (not required or not required <= complete_files)
+                        or observed["reason"] == "incomplete_registration" and required <= complete_files)
+        if mismatch:
+            errors.append({"stage": "control", "file": request["span"]["file"],
+                           "reason": "production indexing evidence disagrees with harness",
+                           "injected": False})
     receipt = {"errors": errors, "fault": fault_evidence, "index_order": index_order}
     if not verify_controls(case, receipt):
         errors.append({"stage": "control", "file": None, "reason": "declared indexing control did not hold",
@@ -239,6 +323,7 @@ def observe_case(case, fixture, temporary):
         "expected_index_failure" if injected_count else "completed",
         "execution_errors": errors,
         "harness_evidence": receipt,
+        "production_evidence": semantic_evidence,
         "legacy": {"span": case["legacy_span"], "attempts": sorted(attempts, key=identity_key),
                    "bypasses": sorted(bypasses, key=identity_key),
                    "unavailable_reason": None if attempts else "no_attempt_at_span" if case["legacy_span"]
@@ -275,7 +360,7 @@ def run(case_ids):
                    for case in selected]
     return {
         "schema_version": SCHEMA_VERSION,
-        "measurement": "legacy_characterization",
+        "measurement": "mission-03.2-development",
         "execution_valid": all(row["execution"] != "error" for row in results),
         "execution_counts": {status: sum(row["execution"] == status for row in results)
                              for status in ("completed", "expected_index_failure", "error")},
@@ -293,7 +378,9 @@ def run(case_ids):
         },
         "legacy_metrics": score_legacy(selected, results),
         "semantic": score_semantic(
-            selected, {"schema_version": SCHEMA_VERSION, "observations": []}, "M03.2",
+            selected, {"schema_version": SCHEMA_VERSION, "observations": [
+                row["production_evidence"]["observation"] for row in results if row["production_evidence"]
+            ]}, "M03.2",
             execution={"corpus_sha256": digest, "cases": {row["id"]: row["harness_evidence"] for row in results}},
         ),
         "cases": results,
