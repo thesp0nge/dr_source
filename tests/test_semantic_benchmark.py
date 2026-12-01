@@ -520,3 +520,226 @@ def test_real_production_semantic_acceptance():
     assert domains["call"]["deferred"] == domains["call"]["unavailable"] == 11
     assert sum(domain["active_unsatisfied"] for domain in domains.values()) == 0
     assert sum(domain["incorrect_justified"] for domain in domains.values()) == 0
+
+
+@pytest.fixture(scope="module")
+def lexical_cases():
+    from benchmarks.semantic.lexical import load_lexical
+
+    return {case["id"]: case for case in load_lexical()}
+
+
+def lexical_execution(cases):
+    from benchmarks.semantic.scoring import LEXICAL_REFERENCE_CORPUS
+
+    return {**harness(cases), "corpus_sha256": LEXICAL_REFERENCE_CORPUS}
+
+
+def lexical_observation(case, **overrides):
+    record = synthetic(case, **overrides)
+    if "lexical" in case:
+        record["lexical"] = copy.deepcopy(case["lexical"])
+    return record
+
+
+def test_lexical_extension_preserves_base_ground_truth(cases, lexical_cases):
+    import hashlib
+
+    from benchmarks.precision.manifest import corpus_digest
+    from benchmarks.semantic.lexical import lexical_digest
+    from benchmarks.semantic.scoring import LEXICAL_REFERENCE_CORPUS
+
+    assert corpus_digest(list(cases.values()), MANIFEST) == REFERENCE_CORPUS
+    assert lexical_digest(list(lexical_cases.values())) == LEXICAL_REFERENCE_CORPUS
+    assert len(lexical_cases) == 68
+    assert sum(case["query"]["kind"] == "call" for case in lexical_cases.values()) == 44
+    for id, original in cases.items():
+        new = lexical_cases[id]
+        assert original["truth"]["identity"] == new["truth"]["identity"]
+        assert original["truth"]["runtime"] == new["truth"]["runtime"]
+        if id != "legacy-external-finding":
+            assert {key: value for key, value in new.items() if key != "lexical"} == original
+    assert cases["legacy-external-finding"]["expectation"]["legacy_assessment"] == "target_contradicted"
+    assert lexical_cases["legacy-external-finding"]["expectation"]["legacy_assessment"] == "binding_basis_invalidated"
+    expected = {
+        "legacy-0.173.0.json": "5de4608ccb45147ecd8a9b7621791dc6ad917be1861c4eac734bcdc4f411383d",
+        "legacy-0.173.0-schema-2.json": "1311b62dfde91c77aecab3f535fd1f3677e5ed8c79f80624e96fc836f8c2696a",
+        "mission-03.2-working-tree.json": "a73832721f3df37b4307ccd8d75a4340955885890466779989f1ddc77112287e",
+        "mission-03.2.1-working-tree.json": "e89b9ac3b2ac5af41130c99a0efa1c21255984fe836c085128c265cc5a79dbd8",
+    }
+    for file, digest in expected.items():
+        assert hashlib.sha256((MANIFEST.parent / "baselines" / file).read_bytes()).hexdigest() == digest
+
+
+def test_m04_full_acceptance_demands_real_lexical_shapes(lexical_cases, cases):
+    # Synthetic observations exercise the gate, independently of the Scanner run.
+    population = list(lexical_cases.values())
+    records = [lexical_observation(case) for case in population]
+    result = score_semantic(population, input_records(*records), "M04",
+                            lexical_execution(population), reference="M04")
+    assert result["acceptance"] == "pass"
+    calls = result["domains"]["call"]
+    assert (calls["lexical_sites"], calls["lexical_contexts"], calls["must_justify_satisfied"]) == (43, 44, 16)
+
+    # A perfect result on the older subset cannot grant full M04 acceptance.
+    old = list(cases.values())
+    subset = [{key: value for key, value in lexical_cases[id].items()} for id in cases]
+    result = score_semantic(subset, input_records(*(lexical_observation(case) for case in subset)),
+                            "M04", lexical_execution(subset), reference="M04")
+    assert result["acceptance"] == "partial"
+    result = score_semantic(old, input_records(*(synthetic(case) for case in old)), "M04", harness(old))
+    assert result["acceptance"] == "partial"
+
+    # Declining all lexical queries leaves every positive unsatisfied.
+    for index, record in enumerate(records):
+        if record["query"]["kind"] == "call":
+            records[index] = {
+                **record, "identity": None, "compatible": [], "decision": "unknown", "reason": "other",
+            }
+    result = score_semantic(population, input_records(*records), "M04",
+                            lexical_execution(population), reference="M04")
+    assert result["acceptance"] == "fail"
+    assert result["domains"]["call"]["must_justify_unsatisfied"] == 16
+
+
+def test_spelling_cannot_replace_identity_scope_or_context(lexical_cases):
+    case = lexical_cases["shadow-before"]
+    wrong_identity = {**case["truth"]["identity"], "file": "service.py"}
+    wrong = lexical_observation(case, identity=wrong_identity, compatible=[wrong_identity])
+    score = score_semantic([case], input_records(wrong), "M04", lexical_execution([case]), reference="M04")
+    assert score["domains"]["call"]["wrong_identity"] == 1
+
+    wrong_scope = lexical_observation(case)
+    wrong_scope["lexical"]["scope"]["line"] = 2
+    score = score_semantic([case], input_records(wrong_scope), "M04", lexical_execution([case]), reference="M04")
+    assert score["domains"]["call"]["outside_proof_boundary"] == 1
+    assert not score["cases"][case["id"]]["expectation_satisfied"]
+
+    first, second = (lexical_cases[f"invocation-{which}"] for which in ("first", "second"))
+    bad = lexical_observation(first)
+    bad["lexical"]["context"] = second["lexical"]["context"]
+    with pytest.raises(ValueError, match="invocation context"):
+        validate_observations(input_records(bad), [first])
+
+
+def test_tagged_builtins_and_source_only_adapter(lexical_cases):
+    builtin = lexical_cases["builtin-int"]
+    identity = builtin["truth"]["identity"]
+    assert identity == {"kind": "builtin", "module": "builtins", "name": "int"}
+    bad = lexical_observation(builtin, identity={**identity, "file": "app.py"})
+    with pytest.raises(ValueError, match="expected fields"):
+        validate_observations(input_records(bad), [builtin])
+    case = lexical_cases["nested-enclosing"]
+    request = adapter_request(case, MANIFEST.parent / case["target"])
+    assert request["invocation_context"] == case["lexical"]["context"]
+    assert "scope" not in request and "lookup" not in request and set(case["query"]) == {"kind", "span"}
+    assert "identity" not in request and "expectation" not in request
+
+
+def test_m04_real_scanner_characterizes_without_fabricating(lexical_cases):
+    ids = ["builtin-int", "local-int", "html-parameter", "local-dispatch", "invocation-first",
+           "invocation-second", "same-line-calls", "second-same-line", "simple-provider"]
+    result = run(ids, reference="M04")
+    assert result["execution_valid"]
+    assert result["semantic"]["acceptance"] == "partial"
+    assert result["semantic"]["local_result"] == "fail"
+    rows = {row["id"]: row for row in result["cases"]}
+    for id, model in [("builtin-int", "sanitizer_name_match"), ("local-int", "sanitizer_name_match"),
+                      ("html-parameter", "html_transformation_match")]:
+        assert model in {claim["model"] for claim in rows[id]["security_model"]["claims"]}
+    assert rows["local-dispatch"]["legacy"]["bypasses"]
+    calls = [rows[id] for id in ("invocation-first", "invocation-second")]
+    assert calls[0]["query"] == calls[1]["query"]
+    for row in calls:
+        stacks = [obs["context"]["invocations"] for obs in row["legacy"]["attempts"]]
+        assert {stack[0]["line"] for stack in stacks if stack} == {6, 7}
+        assert row["production_evidence"] is None
+    assert rows["same-line-calls"]["query"]["span"]["column"] == 0
+    assert rows["second-same-line"]["query"]["span"]["column"] > 0
+    assert rows["simple-provider"]["production_evidence"]["observation"]["decision"] == "justified"
+
+
+def test_lexical_facts_can_precede_call_evidence(lexical_cases):
+    case = lexical_cases["direct-call"]
+    facts = lexical_observation(case, identity=None, compatible=[], decision="unavailable",
+                                reason="proof_grade_resolver_not_available", legacy_assessment=None)
+    score = score_semantic([case], input_records(facts), "M04", lexical_execution([case]), reference="M04")
+    assert score["domains"]["call"]["lexical_facts_exact"] == 1
+    assert score["domains"]["call"]["must_justify_unsatisfied"] == 1
+    assert score["local_result"] == "unavailable"
+
+
+@pytest.fixture
+def invocation_selections(lexical_cases):
+    cases = [lexical_cases[f"invocation-{which}"] for which in ("first", "second")]
+    attempts = [
+        {"span": case["query"]["span"],
+         "context": {"detector": "COMMAND_INJECTION", "invocations": case["lexical"]["context"]["frames"]},
+         "selected": case["truth"]["identity"], "origin": "explicit_project_binding"}
+        for case in cases
+    ]
+    return cases, [{"id": case["id"], "legacy": {"attempts": copy.deepcopy(attempts)}} for case in cases]
+
+
+def test_legacy_targets_are_scored_in_their_invocation_context(invocation_selections):
+    cases, observations = invocation_selections
+    metrics = score_legacy(cases, observations, reference="M04")
+    assert (metrics["correct"], metrics["wrong"]) == (2, 0), metrics
+    attribution = metrics["context_attribution"]
+    assert {key: value for key, value in attribution.items() if key != "cases"} == {
+        "matching": 2, "different": 2, "unattributable": 0, "no_applicable_observation": 0,
+    }
+
+
+def test_legacy_matching_context_preserves_attempt_multiplicity(invocation_selections):
+    cases, observations = invocation_selections
+    matching = observations[0]["legacy"]["attempts"][0]
+    wrong = {**matching, "selected": cases[1]["truth"]["identity"]}
+    observations[0]["legacy"]["attempts"].extend([matching, wrong])
+    original = copy.deepcopy(observations)
+    metrics = score_legacy(cases, observations, reference="M04")
+    assert (metrics["correct"], metrics["wrong"]) == (3, 1)
+    assert metrics["context_attribution"]["cases"]["invocation-first"]["matching"] == 3
+    assert observations == original
+    for row in observations:
+        row["legacy"]["attempts"].reverse()
+    assert score_legacy(reversed(cases), reversed(observations), reference="M04") == metrics
+
+
+@pytest.mark.parametrize("shape, expected", [
+    ("missing_context", "unattributable"),
+    ("absent_stack", "unattributable"),
+    ("empty_stack", "unattributable"),
+    ("truncated_stack", "unattributable"),
+    ("malformed_span", "unattributable"),
+    ("reordered_stack", "different"),
+    ("different_site", "different"),
+])
+def test_legacy_unmatched_observations_do_not_score(lexical_cases, shape, expected):
+    case = lexical_cases["nested-enclosing"]
+    span = dict(case["query"]["span"])
+    frames = copy.deepcopy(case["lexical"]["context"]["frames"])
+    context = {"invocations": frames}
+    if shape == "missing_context":
+        context = None
+    elif shape == "absent_stack":
+        context = {}
+    elif shape == "empty_stack":
+        frames.clear()
+    elif shape == "truncated_stack":
+        frames.pop()
+    elif shape == "malformed_span":
+        frames[0]["file"] = "../app.py"
+    elif shape == "reordered_stack":
+        frames.reverse()
+    elif shape == "different_site":
+        span["end_column"] += 1
+    attempt = {"span": span, "context": context, "selected": case["truth"]["identity"],
+               "origin": "candidate_backed"}
+    rows = [{"id": case["id"], "legacy": {"attempts": [attempt]}}]
+    metrics = score_legacy([case], rows, reference="M04")
+    assert metrics["correct"] == metrics["wrong"] == metrics["name_based"] == 0
+    assert metrics["unavailable"] == 1
+    context_counts = metrics["context_attribution"]["cases"][case["id"]]
+    assert context_counts[expected] == 1
+    assert context_counts["no_applicable_observation"]

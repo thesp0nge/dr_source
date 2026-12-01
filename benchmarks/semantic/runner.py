@@ -26,6 +26,7 @@ from dr_source.plugins.python.binding_evidence import ImportEnvironment, MemberE
 from dr_source.plugins.python.plugin import PythonAstAnalyzer
 from dr_source.plugins.python.taint_visitor import PythonTaintVisitor
 
+from .lexical import lexical_digest, load_lexical
 from .manifest import MANIFEST, identity_key, load_manifest, span_for, validate_span
 from .scoring import SCHEMA_VERSION, score_legacy, score_semantic, verify_controls
 
@@ -35,8 +36,11 @@ ANALYZERS = {"python_ast": "dr_source.plugins.python.plugin:PythonAstAnalyzer"}
 def adapter_request(case, project):
     """Expose only source location, query intent and environment assumptions."""
     query = case["query"]
-    return {"project": project, "kind": query["kind"], "span": dict(query["span"]),
-            "assumptions": dict(case["assumptions"])}
+    request = {"project": project, "kind": query["kind"], "span": dict(query["span"]),
+               "assumptions": dict(case["assumptions"])}
+    if "lexical" in case:
+        request["invocation_context"] = case["lexical"]["context"]
+    return request
 
 
 def source_module(request):
@@ -116,6 +120,8 @@ def observe_case(case, fixture, temporary):
     fault = case["fault"]
     attempts, bypasses, errors, stack, index_order = [], [], [], [], []
     injected = []
+    security_claims = []
+    lexical_query = "lexical" in case
     category = None
     logs = ScanWarnings()
     logger = logging.getLogger("dr_source")
@@ -128,6 +134,8 @@ def observe_case(case, fixture, temporary):
     observations = []
     original_register = ProjectIndex.register_function
     original_sinks = KnowledgeBaseLoader.get_lang_ast_sinks
+    original_classify = PythonTaintVisitor.check_source_or_sanitizer
+    original_html = PythonTaintVisitor._html_escape_input
 
     def relative(path):
         return Path(path).resolve().relative_to(target).as_posix()
@@ -185,6 +193,23 @@ def observe_case(case, fixture, temporary):
                                      declaration.lineno, declaration.col_offset]})
         return original_visit(visitor, node)
 
+    def record_security(visitor, node, model, name):
+        if lexical_query and isinstance(node, ast.Call) and site(visitor, node) == case["legacy_span"]:
+            security_claims.append({"span": site(visitor, node), "context": context(),
+                                    "model": model, "syntactic_name": name})
+
+    def classify(visitor, node):
+        result = original_classify(visitor, node)
+        if result[0] == "sanitizer":
+            record_security(visitor, node, "sanitizer_name_match", result[1])
+        return result
+
+    def html(visitor, node, name):
+        result = original_html(visitor, node, name)
+        if result is not None:
+            record_security(visitor, node, "html_transformation_match", name)
+        return result
+
     def inject(stage):
         injected.append({"stage": stage, "file": fault["file"], "injected": True,
                          "reason": f"declared semantic fault: {stage}"})
@@ -227,6 +252,8 @@ def observe_case(case, fixture, temporary):
                 patch.object(PythonTaintVisitor, "_resolve_project_attempt", attempt), \
                 patch.object(PythonTaintVisitor, "_simulate_call", simulate), \
                 patch.object(PythonTaintVisitor, "visit_Call", visit), \
+                patch.object(PythonTaintVisitor, "check_source_or_sanitizer", classify), \
+                patch.object(PythonTaintVisitor, "_html_escape_input", html), \
                 patch.object(PythonAstAnalyzer, "index", index), \
                 patch.object(PythonAstAnalyzer, "analyze", analyze), \
                 patch.object(ProjectIndex, "register_function", register), \
@@ -330,6 +357,10 @@ def observe_case(case, fixture, temporary):
                    else "no_legacy_call_labeled",
                    "diagnostics": diagnostics, "index_facts": registered, "warnings": sorted(warnings)},
         "findings": sorted(findings, key=identity_key),
+        **({"lexical": case["lexical"], "security_model": {
+            "claims": sorted(security_claims, key=identity_key),
+            "unavailable_reason": None if security_claims else "no_instrumented_model_match_at_span",
+        }} if lexical_query else {}),
     }
 
 
@@ -344,8 +375,11 @@ def engine_digest():
     return digest.hexdigest()
 
 
-def run(case_ids):
-    cases = load_manifest(MANIFEST)
+def run(case_ids, *, reference="M03.2"):
+    if reference not in ("M03.2", "M04"):
+        raise ValueError("unknown semantic reference")
+    lexical = reference == "M04"
+    cases = load_lexical() if lexical else load_manifest(MANIFEST)
     if len(case_ids) != len(set(case_ids)):
         raise ValueError("duplicate case selection")
     missing = set(case_ids) - {case["id"] for case in cases}
@@ -354,13 +388,13 @@ def run(case_ids):
     if RULES != ROOT / "dr_source/config/knowledge_base.yaml" or not RULES.is_file():
         raise ValueError("run against the checkout's DRSource source and factory rules")
     selected = [case for case in cases if not case_ids or case["id"] in case_ids]
-    digest = corpus_digest(cases, MANIFEST)
+    digest = lexical_digest(cases) if lexical else corpus_digest(cases, MANIFEST)
     with tempfile.TemporaryDirectory(prefix="drsource-semantic-") as directory:
         results = [observe_case(case, MANIFEST.parent / case["target"], Path(directory) / case["id"])
                    for case in selected]
     return {
         "schema_version": SCHEMA_VERSION,
-        "measurement": "mission-03.2-development",
+        "measurement": "mission-04.1.1-characterization" if lexical else "mission-03.2-development",
         "execution_valid": all(row["execution"] != "error" for row in results),
         "execution_counts": {status: sum(row["execution"] == status for row in results)
                              for status in ("completed", "expected_index_failure", "error")},
@@ -376,12 +410,13 @@ def run(case_ids):
             "ruleset_sha256": hashlib.sha256(RULES.read_bytes()).hexdigest(),
             "python_hash_seed": HASH_SEED,
         },
-        "legacy_metrics": score_legacy(selected, results),
+        "legacy_metrics": score_legacy(selected, results, reference=reference),
         "semantic": score_semantic(
             selected, {"schema_version": SCHEMA_VERSION, "observations": [
                 row["production_evidence"]["observation"] for row in results if row["production_evidence"]
-            ]}, "M03.2",
+            ]}, reference,
             execution={"corpus_sha256": digest, "cases": {row["id"]: row["harness_evidence"] for row in results}},
+            reference=reference,
         ),
         "cases": results,
     }
@@ -390,12 +425,13 @@ def run(case_ids):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case", action="append", default=[], help="Run only this case ID (repeatable)")
+    parser.add_argument("--reference", choices=("M03.2", "M04"), default="M03.2")
     args = parser.parse_args()
     if os.environ.get("PYTHONHASHSEED") != HASH_SEED:
         os.execve(sys.executable, [sys.executable, "-m", "benchmarks.semantic.runner", *sys.argv[1:]],
                   {**os.environ, "PYTHONHASHSEED": HASH_SEED})
     try:
-        report = run(args.case)
+        report = run(args.case, reference=args.reference)
     except (OSError, ValueError, importlib.metadata.PackageNotFoundError, subprocess.SubprocessError) as error:
         print(f"Semantic benchmark infrastructure error: {error}", file=sys.stderr)
         return 2

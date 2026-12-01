@@ -4,12 +4,14 @@ from collections import Counter
 
 from benchmarks.precision.manifest import corpus_digest
 
+from .lexical import lexical_digest, load_lexical
 from .manifest import (ASSESSMENTS, DECISIONS, KINDS, MANIFEST, MISSIONS, REASONS,
-                       STAGES, fields, identity_key, load_manifest, nonempty,
+                       SPAN_FIELDS, STAGES, fields, identity_key, load_manifest, nonempty,
                        relative_path, validate_candidates, validate_identity)
 
 SCHEMA_VERSION = 2
 REFERENCE_CORPUS = "abe66b70a8ce964c01d67c6b7c1d4d1ae6a320bad4fcb4626dacf5d216da13d3"
+LEXICAL_REFERENCE_CORPUS = "f53a97d79ea82b31fb7a7fea3e76111611ac265a1d75534797ccb8b98101002e"
 ERROR_STAGES = (*STAGES, "index", "analysis", "scan", "selection", "setup", "control",
                 "timeout", "python_input_error", "engine_error", "engine_warning")
 LIMITATIONS = ("informational", "missing_evidence", "unsupported_semantics",
@@ -43,12 +45,12 @@ def validate_errors(errors, case):
             raise ValueError(f"{case['id']}: undeclared injected error")
 
 
-def validate_execution(payload, cases):
+def validate_execution(payload, cases, digest=REFERENCE_CORPUS):
     """Validate independent harness receipts, never semantic self-reports."""
     if payload is None:
         return {}
     fields(payload, "corpus_sha256", "cases")
-    if payload["corpus_sha256"] != REFERENCE_CORPUS:
+    if payload["corpus_sha256"] != digest:
         raise ValueError("harness corpus digest does not match the reference")
     indexed = payload["cases"]
     if not isinstance(indexed, dict) or indexed.keys() - cases.keys():
@@ -101,9 +103,11 @@ def validate_observations(payload, cases):
     if results.keys() - by_id.keys():
         raise ValueError("unknown observation case ID")
     for id, record in results.items():
-        fields(record, "id", "query", "decision", "identity", "provider", "discovered",
-               "compatible", "reason", "detail", "legacy_assessment", "coverage", "execution_errors")
         case = by_id[id]
+        lexical_fields = ("lexical",) if "lexical" in case else ()
+        fields(record, "id", "query", "decision", "identity", "provider", "discovered",
+               "compatible", "reason", "detail", "legacy_assessment", "coverage", "execution_errors",
+               *lexical_fields)
         if identity_key(record["query"]) != identity_key(case["query"]):
             raise ValueError(f"{id}: observation query kind or span mismatch")
         kind = case["query"]["kind"]
@@ -111,6 +115,19 @@ def validate_observations(payload, cases):
         if (decision not in (*DECISIONS, "unavailable")
                 or record["legacy_assessment"] not in (*ASSESSMENTS, None)):
             raise ValueError(f"{id}: invalid decision or legacy assessment")
+        if lexical_fields:
+            lexical = record["lexical"]
+            # A frontend can expose lexical facts before it can establish a
+            # reaching value or call decision.
+            if lexical is not None or decision != "unavailable":
+                fields(lexical, "scope", "lookup", "context")
+                fields(lexical["scope"], "kind", "line", "column")
+                if (lexical["scope"]["kind"] not in ("module", "function", "class")
+                        or type(lexical["scope"]["line"]) is not int or lexical["scope"]["line"] < 1
+                        or type(lexical["scope"]["column"]) is not int or lexical["scope"]["column"] < 0
+                        or lexical["lookup"] not in ("module", "local", "enclosing", "class", "builtin", "global")
+                        or identity_key(lexical["context"]) != identity_key(case["lexical"]["context"])):
+                    raise ValueError(f"{id}: invalid lexical scope, lookup or invocation context")
         allowed = (*REASONS["unknown"], "resource_exhaustion", "other") if decision == "unknown" else (
             (*REASONS["unsupported"], "other") if decision == "unsupported" else
             ("proof_grade_resolver_not_available",) if decision == "unavailable" else REASONS[decision])
@@ -147,19 +164,25 @@ def ratio(numerator, denominator):
     return numerator / denominator if denominator else None
 
 
-def score_semantic(cases, payload, mission, execution=None):
-    if mission not in MISSIONS:
-        raise ValueError(f"unknown mission {mission!r}")
+def score_semantic(cases, payload, mission, execution=None, *, reference="M03.2"):
+    if mission not in MISSIONS or reference not in MISSIONS:
+        raise ValueError("unknown mission or reference")
     supplied = keyed(cases, "case")
     canonical_cases = load_manifest(MANIFEST)
     if corpus_digest(canonical_cases, MANIFEST) != REFERENCE_CORPUS:
         raise ValueError("reference manifest or fixture digest changed")
+    digest = REFERENCE_CORPUS
+    if reference == "M04":
+        canonical_cases = load_lexical(canonical_cases)
+        digest = LEXICAL_REFERENCE_CORPUS
+        if lexical_digest(canonical_cases) != digest:
+            raise ValueError("lexical manifest or fixture digest changed")
     canonical = keyed(canonical_cases, "reference case")
     if any(case != canonical.get(id) for id, case in supplied.items()):
         raise ValueError("unexpected or changed case in scoring population")
-    full = supplied.keys() == canonical.keys()
+    full = supplied.keys() == canonical.keys() and mission == reference
     observations = validate_observations(payload, supplied.values())
-    harness = validate_execution(execution, supplied)
+    harness = validate_execution(execution, supplied, digest)
     counts = {kind: Counter() for kind in KINDS}
     reasons = {kind: {key: Counter() for key in ("unknown", "unsupported", "unavailable")} for kind in KINDS}
     rows = {}
@@ -203,17 +226,19 @@ def score_semantic(cases, payload, mission, execution=None):
         exact_target = (justified and record["identity"] == target
                         and (kind != "member" or record["provider"] == expected_provider))
         wrong_identity = justified and (target is not None and not exact_target
-                                        or expected["reason"] in ("missing_member", "unverified_external_provider",
-                                                                  "unbound_local", "unbound_name"))
-        outside_boundary = justified and (not positive or not active or not proof_ready
+                                        or expected["reason"] in ("missing_member", "unbound_local", "unbound_name")
+                                        or expected["reason"] == "unverified_external_provider"
+                                        and case["truth"]["legacy"]["label"] == "external")
+        lexical_exact = ("lexical" not in case or (record is not None and record["lexical"] == case["lexical"]))
+        outside_boundary = justified and (not positive or not active or not proof_ready or not lexical_exact
                                           or compatible != {identity_key(record["identity"])})
-        correct = active and positive and exact_target and proof_ready and exact_alternatives
+        correct = active and positive and exact_target and proof_ready and exact_alternatives and lexical_exact
         ambiguous = active and expected["decision"] == "ambiguous"
         exact = ambiguous and decision == "ambiguous" and proof_ready and exact_alternatives
         assessment = expected["legacy_assessment"]
         actual_assessment = record["legacy_assessment"] if record else None
         satisfied = (decision == expected["decision"] and reason == expected["reason"]
-                     and not unexpected and verified and exact_alternatives
+                     and not unexpected and verified and exact_alternatives and lexical_exact
                      and (not justified or correct) and (not ambiguous or exact)
                      and (decision != "unbound" or proof_ready)
                      and (assessment is None or assessment == actual_assessment))
@@ -236,6 +261,11 @@ def score_semantic(cases, payload, mission, execution=None):
             "legacy_assessments_exact": active and assessment is not None and assessment == actual_assessment,
             "active_unsatisfied": active and not satisfied,
         })
+        if "lexical" in case:
+            c["lexical_contexts"] += 1
+            c["lexical_facts_exact"] += lexical_exact
+            for status in ASSESSMENTS:
+                c[f"assessment_{status}"] += actual_assessment == status
         if decision in reasons[kind]:
             reasons[kind][decision][reason] += 1
         normalized = None if record is None else {
@@ -250,6 +280,11 @@ def score_semantic(cases, payload, mission, execution=None):
                          "justified_coverage": ratio(c["must_justify_satisfied"], c["active_positive"]),
                          "exact_identity_accuracy": ratio(c["correct_justified"], c["justified"]),
                          "ambiguous_candidate_accuracy": ratio(c["ambiguous_exact"], c["ambiguous_expected"])}
+    lexical_cases = [case for case in supplied.values() if "lexical" in case]
+    if lexical_cases:
+        metrics["call"]["lexical_sites"] = len({
+            identity_key([case["target"], case["query"]["span"]]) for case in lexical_cases
+        })
     available = any(row["decision"] != "unavailable" for row in rows.values())
     invalid = any(c["unexpected_execution_failures"] for c in counts.values())
     local_pass = (any(c["labeled"] > c["deferred"] for c in counts.values())
@@ -259,20 +294,68 @@ def score_semantic(cases, payload, mission, execution=None):
                   "unavailable" if not available else "pass" if local_pass and harness.keys() == supplied.keys()
                   else "fail")
     return {"acceptance": acceptance, "local_result": local, "measurement_scope": "full" if full else "partial",
-            "mission": mission, "corpus_sha256": REFERENCE_CORPUS,
+            "mission": mission, "corpus_sha256": digest,
             "missing_case_ids": sorted(canonical.keys() - supplied.keys()),
             "missing_execution_case_ids": sorted(supplied.keys() - harness.keys()),
             "domains": metrics, "cases": rows}
 
 
-def score_legacy(cases, results):
+def _span_identity(span):
+    if (not isinstance(span, dict) or set(span) != {"file", *SPAN_FIELDS}
+            or any(type(span[field]) is not int for field in SPAN_FIELDS)):
+        return None
+    line, column, end_line, end_column = (span[field] for field in SPAN_FIELDS)
+    if line < 1 or min(column, end_column) < 0 or (end_line, end_column) <= (line, column):
+        return None
+    try:
+        file = relative_path(span["file"]).as_posix()
+    except ValueError:
+        return None
+    return file, line, column, end_line, end_column
+
+
+def _attribute_legacy_attempt(case, attempt):
+    site = _span_identity(attempt.get("span"))
+    if site is None:
+        return "unattributable"
+    if site != _span_identity(case["query"]["span"]):
+        return "different"
+    expected = case["lexical"]["context"]
+    context = attempt.get("context")
+    stack = context.get("invocations") if isinstance(context, dict) else None
+    if not isinstance(stack, list) or expected["entry"] == "unknown_invocation":
+        return "unattributable"
+    anchors = tuple(map(_span_identity, stack))
+    required = tuple(map(_span_identity, expected["frames"]))
+    if None in anchors or len(anchors) != len(required):
+        return "unattributable"
+    return "matching" if anchors == required else "different"
+
+
+def score_legacy(cases, results, *, reference="M03.2"):
+    if reference not in ("M03.2", "M04"):
+        raise ValueError("unknown legacy reference")
     cases = keyed(cases, "case")
     results = keyed(results, "legacy result")
     if results.keys() != cases.keys():
         raise ValueError("legacy result population does not match case IDs")
     counts = Counter(correct=0, wrong=0, undetermined=0, name_based=0, unavailable=0)
+    attribution = Counter(matching=0, different=0, unattributable=0, no_applicable_observation=0)
+    context_cases = {}
     for id, case in sorted(cases.items()):
         attempts = results[id]["legacy"]["attempts"]
+        if reference == "M04" and "lexical" in case:
+            statuses = Counter(matching=0, different=0, unattributable=0)
+            applicable = []
+            for attempt in attempts:
+                status = _attribute_legacy_attempt(case, attempt)
+                statuses[status] += 1
+                if status == "matching":
+                    applicable.append(attempt)
+            attempts = applicable
+            attribution.update(statuses)
+            attribution["no_applicable_observation"] += not applicable
+            context_cases[id] = {**statuses, "no_applicable_observation": not applicable}
         counts["unavailable"] += not attempts
         for attempt in attempts:
             target = attempt["selected"]
@@ -283,4 +366,7 @@ def score_legacy(cases, results):
             label = ("correct" if target == truth["identity"] else "wrong") if truth["label"] == "exact" else (
                 "wrong" if truth["label"] in ("external", "unbound") else "undetermined")
             counts[label] += 1
-    return dict(counts)
+    metrics = dict(counts)
+    if reference == "M04":
+        metrics["context_attribution"] = {**attribution, "cases": context_cases}
+    return metrics

@@ -1,0 +1,2744 @@
+{
+  "cases": [
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "module",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": true,
+        "legacy_assessment": "confirmed",
+        "mission": "M04",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "repeated-import",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 8,
+        "end_line": 3,
+        "file": "app.py",
+        "line": 3
+      },
+      "lexical": {
+        "context": {
+          "entry": "fresh_module",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 8,
+          "end_line": 3,
+          "file": "app.py",
+          "line": 3
+        }
+      },
+      "rationale": "The second ordinary supported import binds the name.",
+      "target": "fixtures/python/m04-repeated-import",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "peer.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "peer.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [],
+        "runtime": "The second ordinary supported import binds the name."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "module",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": true,
+        "legacy_assessment": "not_applicable",
+        "mission": "M04",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "repeated-local",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 8,
+        "end_line": 6,
+        "file": "app.py",
+        "line": 6
+      },
+      "lexical": {
+        "context": {
+          "entry": "fresh_module",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 8,
+          "end_line": 6,
+          "file": "app.py",
+          "line": 6
+        }
+      },
+      "rationale": "Later local definition replaces the former declaration.",
+      "target": "fixtures/python/m04-repeated-local",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "app.py",
+          "kind": "function",
+          "line": 4,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "app.py",
+            "kind": "function",
+            "line": 4,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [],
+        "runtime": "Later local definition replaces the former declaration."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "module",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": true,
+        "legacy_assessment": "not_applicable",
+        "mission": "M04",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "definition-then-import",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 8,
+        "end_line": 4,
+        "file": "app.py",
+        "line": 4
+      },
+      "lexical": {
+        "context": {
+          "entry": "fresh_module",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 8,
+          "end_line": 4,
+          "file": "app.py",
+          "line": 4
+        }
+      },
+      "rationale": "An explicit import replaces a previous definition.",
+      "target": "fixtures/python/m04-definition-then-import",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "peer.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "peer.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [],
+        "runtime": "An explicit import replaces a previous definition."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "module",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": true,
+        "legacy_assessment": "not_applicable",
+        "mission": "M04",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "import-then-definition",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 8,
+        "end_line": 4,
+        "file": "app.py",
+        "line": 4
+      },
+      "lexical": {
+        "context": {
+          "entry": "fresh_module",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 8,
+          "end_line": 4,
+          "file": "app.py",
+          "line": 4
+        }
+      },
+      "rationale": "The local definition replaces the import.",
+      "target": "fixtures/python/m04-import-then-definition",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "app.py",
+          "kind": "function",
+          "line": 2,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "app.py",
+            "kind": "function",
+            "line": 2,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [],
+        "runtime": "The local definition replaces the import."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "module",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": false,
+        "legacy_assessment": null,
+        "mission": "M04",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "direct-callable-alias",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 7,
+        "end_line": 4,
+        "file": "app.py",
+        "line": 4
+      },
+      "lexical": {
+        "context": {
+          "entry": "fresh_module",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 7,
+          "end_line": 4,
+          "file": "app.py",
+          "line": 4
+        }
+      },
+      "rationale": "Direct name assignment copies the known function value.",
+      "target": "fixtures/python/m04-direct-callable-alias",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "app.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "app.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [],
+        "runtime": "Direct name assignment copies the known function value."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "module",
+        "unbound"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unbound",
+        "import_environment_required": true,
+        "legacy_assessment": "target_contradicted",
+        "mission": "M04",
+        "reason": "unbound_name"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "definition-after",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 8,
+        "end_line": 1,
+        "file": "app.py",
+        "line": 1
+      },
+      "lexical": {
+        "context": {
+          "entry": "fresh_module",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 8,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "The module read occurs before the function name is bound.",
+      "target": "fixtures/python/m04-definition-after",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unbound"
+        },
+        "providers": [],
+        "runtime": "The module read occurs before the function name is bound."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "module",
+        "unknown"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unknown",
+        "import_environment_required": true,
+        "legacy_assessment": "undetermined",
+        "mission": "M04",
+        "reason": "unknown_intervening_effect"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "second-same-line",
+      "language": "python",
+      "legacy_span": {
+        "column": 17,
+        "end_column": 33,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "lexical": {
+        "context": {
+          "entry": "fresh_module",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 17,
+          "end_column": 33,
+          "end_line": 2,
+          "file": "app.py",
+          "line": 2
+        }
+      },
+      "rationale": "The second lookup follows an arbitrary function call; showing that its body preserves bindings would require effect reasoning.",
+      "target": "fixtures/python/same-line-calls",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "service.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [],
+        "runtime": "Under the fixture body the second call still reaches service.render. M04 must decline across an arbitrary call."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "local",
+        "unbound"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unbound",
+        "import_environment_required": false,
+        "legacy_assessment": "target_contradicted",
+        "mission": "M04",
+        "reason": "unbound_local"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "late-local-import",
+      "language": "python",
+      "legacy_span": {
+        "column": 4,
+        "end_column": 12,
+        "end_line": 3,
+        "file": "app.py",
+        "line": 3
+      },
+      "lexical": {
+        "context": {
+          "entry": "direct_frame",
+          "frames": [
+            {
+              "column": 0,
+              "end_column": 9,
+              "end_line": 5,
+              "file": "app.py",
+              "line": 5
+            }
+          ],
+          "premise": null
+        },
+        "lookup": "local",
+        "scope": {
+          "column": 0,
+          "kind": "function",
+          "line": 2
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 4,
+          "end_column": 12,
+          "end_line": 3,
+          "file": "app.py",
+          "line": 3
+        }
+      },
+      "rationale": "Whole-block classification makes render local even though this syntax has not supplied a value at the first read.",
+      "target": "fixtures/python/m04-late-local-import",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unbound"
+        },
+        "providers": [],
+        "runtime": "Whole-block classification makes render local even though this syntax has not supplied a value at the first read."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "local",
+        "unbound"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unbound",
+        "import_environment_required": false,
+        "legacy_assessment": "target_contradicted",
+        "mission": "M04",
+        "reason": "unbound_local"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "late-local-def",
+      "language": "python",
+      "legacy_span": {
+        "column": 4,
+        "end_column": 12,
+        "end_line": 3,
+        "file": "app.py",
+        "line": 3
+      },
+      "lexical": {
+        "context": {
+          "entry": "direct_frame",
+          "frames": [
+            {
+              "column": 0,
+              "end_column": 9,
+              "end_line": 5,
+              "file": "app.py",
+              "line": 5
+            }
+          ],
+          "premise": null
+        },
+        "lookup": "local",
+        "scope": {
+          "column": 0,
+          "kind": "function",
+          "line": 2
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 4,
+          "end_column": 12,
+          "end_line": 3,
+          "file": "app.py",
+          "line": 3
+        }
+      },
+      "rationale": "Whole-block classification makes render local even though this syntax has not supplied a value at the first read.",
+      "target": "fixtures/python/m04-late-local-def",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unbound"
+        },
+        "providers": [],
+        "runtime": "Whole-block classification makes render local even though this syntax has not supplied a value at the first read."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "local",
+        "unbound"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unbound",
+        "import_environment_required": false,
+        "legacy_assessment": "target_contradicted",
+        "mission": "M04",
+        "reason": "unbound_local"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "late-destructure",
+      "language": "python",
+      "legacy_span": {
+        "column": 4,
+        "end_column": 12,
+        "end_line": 3,
+        "file": "app.py",
+        "line": 3
+      },
+      "lexical": {
+        "context": {
+          "entry": "direct_frame",
+          "frames": [
+            {
+              "column": 0,
+              "end_column": 9,
+              "end_line": 5,
+              "file": "app.py",
+              "line": 5
+            }
+          ],
+          "premise": null
+        },
+        "lookup": "local",
+        "scope": {
+          "column": 0,
+          "kind": "function",
+          "line": 2
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 4,
+          "end_column": 12,
+          "end_line": 3,
+          "file": "app.py",
+          "line": 3
+        }
+      },
+      "rationale": "Whole-block classification makes render local even though this syntax has not supplied a value at the first read.",
+      "target": "fixtures/python/m04-late-destructure",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unbound"
+        },
+        "providers": [],
+        "runtime": "Whole-block classification makes render local even though this syntax has not supplied a value at the first read."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "local",
+        "unbound"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unbound",
+        "import_environment_required": false,
+        "legacy_assessment": "target_contradicted",
+        "mission": "M04",
+        "reason": "unbound_local"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "late-augmented",
+      "language": "python",
+      "legacy_span": {
+        "column": 4,
+        "end_column": 12,
+        "end_line": 3,
+        "file": "app.py",
+        "line": 3
+      },
+      "lexical": {
+        "context": {
+          "entry": "direct_frame",
+          "frames": [
+            {
+              "column": 0,
+              "end_column": 9,
+              "end_line": 5,
+              "file": "app.py",
+              "line": 5
+            }
+          ],
+          "premise": null
+        },
+        "lookup": "local",
+        "scope": {
+          "column": 0,
+          "kind": "function",
+          "line": 2
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 4,
+          "end_column": 12,
+          "end_line": 3,
+          "file": "app.py",
+          "line": 3
+        }
+      },
+      "rationale": "Whole-block classification makes render local even though this syntax has not supplied a value at the first read.",
+      "target": "fixtures/python/m04-late-augmented",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unbound"
+        },
+        "providers": [],
+        "runtime": "Whole-block classification makes render local even though this syntax has not supplied a value at the first read."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "local",
+        "unbound"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unbound",
+        "import_environment_required": false,
+        "legacy_assessment": "target_contradicted",
+        "mission": "M04",
+        "reason": "unbound_local"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "late-delete",
+      "language": "python",
+      "legacy_span": {
+        "column": 4,
+        "end_column": 12,
+        "end_line": 3,
+        "file": "app.py",
+        "line": 3
+      },
+      "lexical": {
+        "context": {
+          "entry": "direct_frame",
+          "frames": [
+            {
+              "column": 0,
+              "end_column": 9,
+              "end_line": 5,
+              "file": "app.py",
+              "line": 5
+            }
+          ],
+          "premise": null
+        },
+        "lookup": "local",
+        "scope": {
+          "column": 0,
+          "kind": "function",
+          "line": 2
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 4,
+          "end_column": 12,
+          "end_line": 3,
+          "file": "app.py",
+          "line": 3
+        }
+      },
+      "rationale": "Whole-block classification makes render local even though this syntax has not supplied a value at the first read.",
+      "target": "fixtures/python/m04-late-delete",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unbound"
+        },
+        "providers": [],
+        "runtime": "Whole-block classification makes render local even though this syntax has not supplied a value at the first read."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "local",
+        "unbound"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unbound",
+        "import_environment_required": false,
+        "legacy_assessment": "target_contradicted",
+        "mission": "M04",
+        "reason": "unbound_local"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "bare-local-annotation",
+      "language": "python",
+      "legacy_span": {
+        "column": 4,
+        "end_column": 12,
+        "end_line": 4,
+        "file": "app.py",
+        "line": 4
+      },
+      "lexical": {
+        "context": {
+          "entry": "direct_frame",
+          "frames": [
+            {
+              "column": 0,
+              "end_column": 9,
+              "end_line": 5,
+              "file": "app.py",
+              "line": 5
+            }
+          ],
+          "premise": null
+        },
+        "lookup": "local",
+        "scope": {
+          "column": 0,
+          "kind": "function",
+          "line": 2
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 4,
+          "end_column": 12,
+          "end_line": 4,
+          "file": "app.py",
+          "line": 4
+        }
+      },
+      "rationale": "The bare local annotation precedes the call and marks the name local without supplying a value.",
+      "target": "fixtures/python/m04-late-annotation",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unbound"
+        },
+        "providers": [],
+        "runtime": "The bare local annotation precedes the call and marks the name local without supplying a value."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "local",
+        "unbound"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unbound",
+        "import_environment_required": false,
+        "legacy_assessment": "target_contradicted",
+        "mission": "M04",
+        "reason": "unbound_local"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "late-loop-target",
+      "language": "python",
+      "legacy_span": {
+        "column": 4,
+        "end_column": 12,
+        "end_line": 3,
+        "file": "app.py",
+        "line": 3
+      },
+      "lexical": {
+        "context": {
+          "entry": "direct_frame",
+          "frames": [
+            {
+              "column": 0,
+              "end_column": 9,
+              "end_line": 5,
+              "file": "app.py",
+              "line": 5
+            }
+          ],
+          "premise": null
+        },
+        "lookup": "local",
+        "scope": {
+          "column": 0,
+          "kind": "function",
+          "line": 2
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 4,
+          "end_column": 12,
+          "end_line": 3,
+          "file": "app.py",
+          "line": 3
+        }
+      },
+      "rationale": "Whole-block classification makes render local even though this syntax has not supplied a value at the first read.",
+      "target": "fixtures/python/m04-late-loop-target",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unbound"
+        },
+        "providers": [],
+        "runtime": "Whole-block classification makes render local even though this syntax has not supplied a value at the first read."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "local",
+        "unbound"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unbound",
+        "import_environment_required": false,
+        "legacy_assessment": "target_contradicted",
+        "mission": "M04",
+        "reason": "unbound_local"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "late-with-target",
+      "language": "python",
+      "legacy_span": {
+        "column": 4,
+        "end_column": 12,
+        "end_line": 3,
+        "file": "app.py",
+        "line": 3
+      },
+      "lexical": {
+        "context": {
+          "entry": "direct_frame",
+          "frames": [
+            {
+              "column": 0,
+              "end_column": 9,
+              "end_line": 5,
+              "file": "app.py",
+              "line": 5
+            }
+          ],
+          "premise": null
+        },
+        "lookup": "local",
+        "scope": {
+          "column": 0,
+          "kind": "function",
+          "line": 2
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 4,
+          "end_column": 12,
+          "end_line": 3,
+          "file": "app.py",
+          "line": 3
+        }
+      },
+      "rationale": "Whole-block classification makes render local even though this syntax has not supplied a value at the first read.",
+      "target": "fixtures/python/m04-late-with-target",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unbound"
+        },
+        "providers": [],
+        "runtime": "Whole-block classification makes render local even though this syntax has not supplied a value at the first read."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "local",
+        "unbound"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unbound",
+        "import_environment_required": false,
+        "legacy_assessment": "target_contradicted",
+        "mission": "M04",
+        "reason": "unbound_local"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "late-walrus",
+      "language": "python",
+      "legacy_span": {
+        "column": 4,
+        "end_column": 12,
+        "end_line": 3,
+        "file": "app.py",
+        "line": 3
+      },
+      "lexical": {
+        "context": {
+          "entry": "direct_frame",
+          "frames": [
+            {
+              "column": 0,
+              "end_column": 9,
+              "end_line": 5,
+              "file": "app.py",
+              "line": 5
+            }
+          ],
+          "premise": null
+        },
+        "lookup": "local",
+        "scope": {
+          "column": 0,
+          "kind": "function",
+          "line": 2
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 4,
+          "end_column": 12,
+          "end_line": 3,
+          "file": "app.py",
+          "line": 3
+        }
+      },
+      "rationale": "Whole-block classification makes render local even though this syntax has not supplied a value at the first read.",
+      "target": "fixtures/python/m04-late-walrus",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unbound"
+        },
+        "providers": [],
+        "runtime": "Whole-block classification makes render local even though this syntax has not supplied a value at the first read."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "global",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": true,
+        "legacy_assessment": "target_contradicted",
+        "mission": "M04",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "global-rebind-before-invoke",
+      "language": "python",
+      "legacy_span": {
+        "column": 4,
+        "end_column": 12,
+        "end_line": 5,
+        "file": "app.py",
+        "line": 5
+      },
+      "lexical": {
+        "context": {
+          "entry": "direct_frame",
+          "frames": [
+            {
+              "column": 0,
+              "end_column": 9,
+              "end_line": 7,
+              "file": "app.py",
+              "line": 7
+            }
+          ],
+          "premise": null
+        },
+        "lookup": "global",
+        "scope": {
+          "column": 0,
+          "kind": "function",
+          "line": 3
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 4,
+          "end_column": 12,
+          "end_line": 5,
+          "file": "app.py",
+          "line": 5
+        }
+      },
+      "rationale": "An explicit global lookup sees the module assignment before the direct frame starts.",
+      "target": "fixtures/python/m04-global-rebind-before-invoke",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "peer.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "peer.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [],
+        "runtime": "An explicit global lookup sees the module assignment before the direct frame starts."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "global",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": true,
+        "legacy_assessment": "confirmed",
+        "mission": "M04",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "global-import-after-def",
+      "language": "python",
+      "legacy_span": {
+        "column": 4,
+        "end_column": 12,
+        "end_line": 2,
+        "file": "app.py",
+        "line": 2
+      },
+      "lexical": {
+        "context": {
+          "entry": "direct_frame",
+          "frames": [
+            {
+              "column": 0,
+              "end_column": 9,
+              "end_line": 4,
+              "file": "app.py",
+              "line": 4
+            }
+          ],
+          "premise": null
+        },
+        "lookup": "global",
+        "scope": {
+          "column": 0,
+          "kind": "function",
+          "line": 1
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 4,
+          "end_column": 12,
+          "end_line": 2,
+          "file": "app.py",
+          "line": 2
+        }
+      },
+      "rationale": "The later module import precedes the declared invocation. Definition position does not timestamp lookup.",
+      "target": "fixtures/python/m04-global-import-after-def",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "service.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [],
+        "runtime": "The later module import precedes the declared invocation. Definition position does not timestamp lookup."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "enclosing",
+        "unknown"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unknown",
+        "import_environment_required": false,
+        "legacy_assessment": null,
+        "mission": "M04",
+        "reason": "unknown_enclosing_value"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "nonlocal-unknown",
+      "language": "python",
+      "legacy_span": {
+        "column": 8,
+        "end_column": 18,
+        "end_line": 4,
+        "file": "app.py",
+        "line": 4
+      },
+      "lexical": {
+        "context": {
+          "entry": "unknown_invocation",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "enclosing",
+        "scope": {
+          "column": 4,
+          "kind": "function",
+          "line": 2
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 8,
+          "end_column": 18,
+          "end_line": 4,
+          "file": "app.py",
+          "line": 4
+        }
+      },
+      "rationale": "Nonlocal refers to the outer parameter, whose value and later closure invocation are unavailable.",
+      "target": "fixtures/python/m04-nonlocal-unknown",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unknown"
+        },
+        "providers": [],
+        "runtime": "Nonlocal refers to the outer parameter, whose value and later closure invocation are unavailable."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "enclosing",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": false,
+        "legacy_assessment": "not_applicable",
+        "mission": "M04",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "nested-enclosing",
+      "language": "python",
+      "legacy_span": {
+        "column": 8,
+        "end_column": 16,
+        "end_line": 5,
+        "file": "app.py",
+        "line": 5
+      },
+      "lexical": {
+        "context": {
+          "entry": "direct_frame",
+          "frames": [
+            {
+              "column": 0,
+              "end_column": 7,
+              "end_line": 7,
+              "file": "app.py",
+              "line": 7
+            },
+            {
+              "column": 4,
+              "end_column": 11,
+              "end_line": 6,
+              "file": "app.py",
+              "line": 6
+            }
+          ],
+          "premise": null
+        },
+        "lookup": "enclosing",
+        "scope": {
+          "column": 4,
+          "kind": "function",
+          "line": 4
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 8,
+          "end_column": 16,
+          "end_line": 5,
+          "file": "app.py",
+          "line": 5
+        }
+      },
+      "rationale": "Two direct frame anchors establish the ordinary enclosing declaration before use.",
+      "target": "fixtures/python/m04-nested-enclosing",
+      "truth": {
+        "identity": {
+          "column": 4,
+          "file": "app.py",
+          "kind": "function",
+          "line": 2,
+          "name": "render",
+          "owner": "outer"
+        },
+        "legacy": {
+          "identity": {
+            "column": 4,
+            "file": "app.py",
+            "kind": "function",
+            "line": 2,
+            "name": "render",
+            "owner": "outer"
+          },
+          "label": "exact"
+        },
+        "providers": [],
+        "runtime": "Two direct frame anchors establish the ordinary enclosing declaration before use."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "global",
+        "unknown"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unknown",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M04",
+        "reason": "unknown_invocation"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "method-skips-class",
+      "language": "python",
+      "legacy_span": {
+        "column": 8,
+        "end_column": 16,
+        "end_line": 7,
+        "file": "app.py",
+        "line": 7
+      },
+      "lexical": {
+        "context": {
+          "entry": "unknown_invocation",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "global",
+        "scope": {
+          "column": 4,
+          "kind": "function",
+          "line": 6
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 8,
+          "end_column": 16,
+          "end_line": 7,
+          "file": "app.py",
+          "line": 7
+        }
+      },
+      "rationale": "Method bare-name lookup skips the class namespace; no invocation state is supplied.",
+      "target": "fixtures/python/m04-method-skips-class",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unknown"
+        },
+        "providers": [],
+        "runtime": "Method bare-name lookup skips the class namespace; no invocation state is supplied."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "class",
+        "unsupported"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unsupported",
+        "import_environment_required": false,
+        "legacy_assessment": null,
+        "mission": "M04",
+        "reason": "unsupported_class_execution"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "class-body-lookup",
+      "language": "python",
+      "legacy_span": {
+        "column": 4,
+        "end_column": 12,
+        "end_line": 6,
+        "file": "app.py",
+        "line": 6
+      },
+      "lexical": {
+        "context": {
+          "entry": "fresh_module",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "class",
+        "scope": {
+          "column": 0,
+          "kind": "class",
+          "line": 3
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 4,
+          "end_column": 12,
+          "end_line": 6,
+          "file": "app.py",
+          "line": 6
+        }
+      },
+      "rationale": "The ordinary class body resolves its preceding class-local declaration. M04 class namespace execution is a decline boundary.",
+      "target": "fixtures/python/m04-class-body-lookup",
+      "truth": {
+        "identity": {
+          "column": 4,
+          "file": "app.py",
+          "kind": "method",
+          "line": 4,
+          "name": "render",
+          "owner": "Holder"
+        },
+        "legacy": {
+          "identity": {
+            "column": 4,
+            "file": "app.py",
+            "kind": "method",
+            "line": 4,
+            "name": "render",
+            "owner": "Holder"
+          },
+          "label": "exact"
+        },
+        "providers": [],
+        "runtime": "The ordinary class body resolves its preceding class-local declaration. M04 class namespace execution is a decline boundary."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "module",
+        "unsupported"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unsupported",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M04",
+        "reason": "unsupported_control_flow"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "conditional-import",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 8,
+        "end_line": 5,
+        "file": "app.py",
+        "line": 5
+      },
+      "lexical": {
+        "context": {
+          "entry": "abstract_module",
+          "frames": [],
+          "premise": "Any free branch or iteration input remains abstract; no value is supplied."
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 8,
+          "end_line": 5,
+          "file": "app.py",
+          "line": 5
+        }
+      },
+      "rationale": "The preceding construct can change the reaching binding; M04 must decline before attempting joins or namespace effects.",
+      "target": "fixtures/python/m04-conditional-import",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unknown"
+        },
+        "providers": [],
+        "runtime": "No concrete execution outcome is labeled; free flag or values, if used, are supplied abstractly and no value is assumed."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "module",
+        "unsupported"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unsupported",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M04",
+        "reason": "unsupported_control_flow"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "conditional-write",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 8,
+        "end_line": 5,
+        "file": "app.py",
+        "line": 5
+      },
+      "lexical": {
+        "context": {
+          "entry": "abstract_module",
+          "frames": [],
+          "premise": "Any free branch or iteration input remains abstract; no value is supplied."
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 8,
+          "end_line": 5,
+          "file": "app.py",
+          "line": 5
+        }
+      },
+      "rationale": "The preceding construct can change the reaching binding; M04 must decline before attempting joins or namespace effects.",
+      "target": "fixtures/python/m04-conditional-write",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unknown"
+        },
+        "providers": [],
+        "runtime": "No concrete execution outcome is labeled; free flag or values, if used, are supplied abstractly and no value is assumed."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "module",
+        "unsupported"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unsupported",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M04",
+        "reason": "unsupported_control_flow"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "loop-write",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 8,
+        "end_line": 5,
+        "file": "app.py",
+        "line": 5
+      },
+      "lexical": {
+        "context": {
+          "entry": "abstract_module",
+          "frames": [],
+          "premise": "Any free branch or iteration input remains abstract; no value is supplied."
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 8,
+          "end_line": 5,
+          "file": "app.py",
+          "line": 5
+        }
+      },
+      "rationale": "The preceding construct can change the reaching binding; M04 must decline before attempting joins or namespace effects.",
+      "target": "fixtures/python/m04-loop-write",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unknown"
+        },
+        "providers": [],
+        "runtime": "No concrete execution outcome is labeled; free flag or values, if used, are supplied abstractly and no value is assumed."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "module",
+        "unsupported"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unsupported",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M04",
+        "reason": "unsupported_control_flow"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "exception-binding",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 8,
+        "end_line": 7,
+        "file": "app.py",
+        "line": 7
+      },
+      "lexical": {
+        "context": {
+          "entry": "abstract_module",
+          "frames": [],
+          "premise": "Any free branch or iteration input remains abstract; no value is supplied."
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 8,
+          "end_line": 7,
+          "file": "app.py",
+          "line": 7
+        }
+      },
+      "rationale": "The preceding construct can change the reaching binding; M04 must decline before attempting joins or namespace effects.",
+      "target": "fixtures/python/m04-exception-binding",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unknown"
+        },
+        "providers": [],
+        "runtime": "No concrete execution outcome is labeled; free flag or values, if used, are supplied abstractly and no value is assumed."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "module",
+        "unsupported"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unsupported",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M04",
+        "reason": "unsupported_namespace_effect"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "dynamic-namespace",
+      "language": "python",
+      "legacy_span": {
+        "column": 0,
+        "end_column": 8,
+        "end_line": 4,
+        "file": "app.py",
+        "line": 4
+      },
+      "lexical": {
+        "context": {
+          "entry": "abstract_module",
+          "frames": [],
+          "premise": "Any free branch or iteration input remains abstract; no value is supplied."
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 0,
+          "end_column": 8,
+          "end_line": 4,
+          "file": "app.py",
+          "line": 4
+        }
+      },
+      "rationale": "The preceding construct can change the reaching binding; M04 must decline before attempting joins or namespace effects.",
+      "target": "fixtures/python/m04-dynamic-namespace",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unknown"
+        },
+        "providers": [],
+        "runtime": "No concrete execution outcome is labeled; free flag or values, if used, are supplied abstractly and no value is assumed."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "module",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": false,
+        "legacy_assessment": "not_applicable",
+        "mission": "M04",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "local-int",
+      "language": "python",
+      "legacy_span": {
+        "column": 12,
+        "end_column": 20,
+        "end_line": 3,
+        "file": "app.py",
+        "line": 3
+      },
+      "lexical": {
+        "context": {
+          "entry": "fresh_module",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 12,
+          "end_column": 20,
+          "end_line": 3,
+          "file": "app.py",
+          "line": 3
+        }
+      },
+      "rationale": "The local definition reaches the call despite the syntactic SQL sanitizer match.",
+      "target": "fixtures/python/m04-local-int",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "app.py",
+          "kind": "function",
+          "line": 1,
+          "name": "int",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "app.py",
+            "kind": "function",
+            "line": 1,
+            "name": "int",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [],
+        "runtime": "The local definition reaches the call despite the syntactic SQL sanitizer match."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "builtin",
+        "justified"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "justified",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M04",
+        "reason": null
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "builtin-int",
+      "language": "python",
+      "legacy_span": {
+        "column": 12,
+        "end_column": 20,
+        "end_line": 1,
+        "file": "app.py",
+        "line": 1
+      },
+      "lexical": {
+        "context": {
+          "entry": "fresh_module",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "builtin",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 12,
+          "end_column": 20,
+          "end_line": 1,
+          "file": "app.py",
+          "line": 1
+        }
+      },
+      "rationale": "A pristine root module with ordinary builtins and no prior effects resolves builtin int.",
+      "target": "fixtures/python/m04-builtin-int",
+      "truth": {
+        "identity": {
+          "kind": "builtin",
+          "module": "builtins",
+          "name": "int"
+        },
+        "legacy": {
+          "identity": {
+            "kind": "builtin",
+            "module": "builtins",
+            "name": "int"
+          },
+          "label": "exact"
+        },
+        "providers": [],
+        "runtime": "A pristine root module with ordinary builtins and no prior effects resolves builtin int."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "local",
+        "unknown"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unknown",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M04",
+        "reason": "unknown_parameter"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "html-parameter",
+      "language": "python",
+      "legacy_span": {
+        "column": 14,
+        "end_column": 32,
+        "end_line": 3,
+        "file": "app.py",
+        "line": 3
+      },
+      "lexical": {
+        "context": {
+          "entry": "unknown_invocation",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "local",
+        "scope": {
+          "column": 0,
+          "kind": "function",
+          "line": 2
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 14,
+          "end_column": 32,
+          "end_line": 3,
+          "file": "app.py",
+          "line": 3
+        }
+      },
+      "rationale": "The receiver is a local parameter. The apparent global html import cannot establish identity and the parameter may still contain that module.",
+      "target": "fixtures/python/m04-html-parameter",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unknown"
+        },
+        "providers": [],
+        "runtime": "The receiver is a local parameter. The apparent global html import cannot establish identity and the parameter may still contain that module."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "local",
+        "unknown"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unknown",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M04",
+        "reason": "unknown_parameter"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "invocation-first",
+      "language": "python",
+      "legacy_span": {
+        "column": 4,
+        "end_column": 14,
+        "end_line": 2,
+        "file": "wrapper.py",
+        "line": 2
+      },
+      "lexical": {
+        "context": {
+          "entry": "direct_frame",
+          "frames": [
+            {
+              "column": 0,
+              "end_column": 22,
+              "end_line": 6,
+              "file": "app.py",
+              "line": 6
+            }
+          ],
+          "premise": "External Flask initialization completes without mutating these fixture bindings. The request input returns ordinary data without relevant effects. The wrapper and each provider accept the supplied arguments and return normally without changing any binding, so the first invocation leaves the second reachable."
+        },
+        "lookup": "local",
+        "scope": {
+          "column": 0,
+          "kind": "function",
+          "line": 1
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 4,
+          "end_column": 14,
+          "end_line": 2,
+          "file": "wrapper.py",
+          "line": 2
+        }
+      },
+      "rationale": "Distinct direct caller site supplies a distinct declaration. M04 does not transfer argument values into parameter binding.",
+      "target": "fixtures/python/m04-invocation-contexts",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "service.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "service.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [],
+        "runtime": "Under the declared initialization and no-effect premises, both sequential wrapper invocations reach the shared internal call. This frame supplies the labeled function."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "local",
+        "unknown"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unknown",
+        "import_environment_required": true,
+        "legacy_assessment": null,
+        "mission": "M04",
+        "reason": "unknown_parameter"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "invocation-second",
+      "language": "python",
+      "legacy_span": {
+        "column": 4,
+        "end_column": 14,
+        "end_line": 2,
+        "file": "wrapper.py",
+        "line": 2
+      },
+      "lexical": {
+        "context": {
+          "entry": "direct_frame",
+          "frames": [
+            {
+              "column": 0,
+              "end_column": 21,
+              "end_line": 7,
+              "file": "app.py",
+              "line": 7
+            }
+          ],
+          "premise": "External Flask initialization completes without mutating these fixture bindings. The request input returns ordinary data without relevant effects. The wrapper and each provider accept the supplied arguments and return normally without changing any binding, so the first invocation leaves the second reachable."
+        },
+        "lookup": "local",
+        "scope": {
+          "column": 0,
+          "kind": "function",
+          "line": 1
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 4,
+          "end_column": 14,
+          "end_line": 2,
+          "file": "wrapper.py",
+          "line": 2
+        }
+      },
+      "rationale": "Distinct direct caller site supplies a distinct declaration. M04 does not transfer argument values into parameter binding.",
+      "target": "fixtures/python/m04-invocation-contexts",
+      "truth": {
+        "identity": {
+          "column": 0,
+          "file": "peer.py",
+          "kind": "function",
+          "line": 1,
+          "name": "render",
+          "owner": null
+        },
+        "legacy": {
+          "identity": {
+            "column": 0,
+            "file": "peer.py",
+            "kind": "function",
+            "line": 1,
+            "name": "render",
+            "owner": null
+          },
+          "label": "exact"
+        },
+        "providers": [],
+        "runtime": "Under the declared initialization and no-effect premises, both sequential wrapper invocations reach the shared internal call. This frame supplies the labeled function."
+      }
+    },
+    {
+      "assumptions": {
+        "effects": "No out-of-fixture mutation. Written effects retain ordinary Python semantics.",
+        "environment": "Single fixture import root, standard builtins and no custom hooks. External providers are unverified.",
+        "import_root": ".",
+        "invocation": "Use the declared lexical context entry and frame anchors. No unlisted runtime arguments are supplied.",
+        "python": "Python 3.9+ ordinary source loader, fresh module cache"
+      },
+      "characteristics": [
+        "lexical",
+        "local",
+        "unbound"
+      ],
+      "expectation": {
+        "candidates": [],
+        "decision": "unbound",
+        "import_environment_required": false,
+        "legacy_assessment": "not_applicable",
+        "mission": "M04",
+        "reason": "unbound_local"
+      },
+      "fault": null,
+      "first_index": null,
+      "id": "deleted-local",
+      "language": "python",
+      "legacy_span": {
+        "column": 4,
+        "end_column": 12,
+        "end_line": 4,
+        "file": "app.py",
+        "line": 4
+      },
+      "lexical": {
+        "context": {
+          "entry": "direct_frame",
+          "frames": [
+            {
+              "column": 0,
+              "end_column": 9,
+              "end_line": 5,
+              "file": "app.py",
+              "line": 5
+            }
+          ],
+          "premise": null
+        },
+        "lookup": "local",
+        "scope": {
+          "column": 0,
+          "kind": "function",
+          "line": 1
+        }
+      },
+      "query": {
+        "kind": "call",
+        "span": {
+          "column": 4,
+          "end_column": 12,
+          "end_line": 4,
+          "file": "app.py",
+          "line": 4
+        }
+      },
+      "rationale": "The direct local definition binds the name, then del removes the value before the later read.",
+      "target": "fixtures/python/m04-deleted-local",
+      "truth": {
+        "identity": null,
+        "legacy": {
+          "identity": null,
+          "label": "unbound"
+        },
+        "providers": [],
+        "runtime": "The direct local definition binds the name, then del removes the value before the later read."
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "clarification": {},
+      "id": "aliased-call",
+      "lexical": {
+        "context": {
+          "entry": "fresh_module",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "review": "Unaliased legacy lookup is unsupported here. The exact alias reaches the call."
+    },
+    {
+      "clarification": {},
+      "id": "direct-call",
+      "lexical": {
+        "context": {
+          "entry": "fresh_module",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "review": "Direct import reaches a first call without intervening effects."
+    },
+    {
+      "clarification": {},
+      "id": "import-after",
+      "lexical": {
+        "context": {
+          "entry": "fresh_module",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "review": "Module lookup has no prior name or builtin. A later import cannot bind the earlier use."
+    },
+    {
+      "clarification": {},
+      "id": "later-local-write",
+      "lexical": {
+        "context": {
+          "entry": "direct_frame",
+          "frames": [
+            {
+              "column": 0,
+              "end_column": 9,
+              "end_line": 5,
+              "file": "app.py",
+              "line": 5
+            }
+          ],
+          "premise": null
+        },
+        "lookup": "local",
+        "scope": {
+          "column": 0,
+          "kind": "function",
+          "line": 2
+        }
+      },
+      "review": "A later assignment makes render local throughout the wrapper. The first read fails."
+    },
+    {
+      "clarification": {
+        "legacy_assessment": "binding_basis_invalidated",
+        "legacy_label": "unknown"
+      },
+      "id": "legacy-external-finding",
+      "lexical": {
+        "context": {
+          "entry": "fresh_module",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "review": "Explicit external provenance invalidates the unrelated singleton basis. External code and the intervening request call can supply or rebind even that object, so target contradiction is unproven."
+    },
+    {
+      "clarification": {},
+      "id": "local-dispatch",
+      "lexical": {
+        "context": {
+          "entry": "fresh_module",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "review": "The module declaration reaches the call; a local-table bypass has no project target claim."
+    },
+    {
+      "clarification": {},
+      "id": "parameter-shadow",
+      "lexical": {
+        "context": {
+          "entry": "unknown_invocation",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "local",
+        "scope": {
+          "column": 0,
+          "kind": "function",
+          "line": 2
+        }
+      },
+      "review": "In a hypothetical invocation, the parameter excludes global lookup but could be the imported object. No value is supplied."
+    },
+    {
+      "clarification": {},
+      "id": "same-line-calls",
+      "lexical": {
+        "context": {
+          "entry": "fresh_module",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "review": "Only the first call is labeled here. A preceding call would need effect evidence at the second site."
+    },
+    {
+      "clarification": {},
+      "id": "shadow-after",
+      "lexical": {
+        "context": {
+          "entry": "fresh_module",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "review": "The later import and assignment do not affect the earlier lookup."
+    },
+    {
+      "clarification": {},
+      "id": "shadow-before",
+      "lexical": {
+        "context": {
+          "entry": "fresh_module",
+          "frames": [],
+          "premise": null
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "review": "The independently supported direct alias assignment changes the target to peer.render."
+    },
+    {
+      "clarification": {},
+      "id": "unsupported-effect",
+      "lexical": {
+        "context": {
+          "entry": "abstract_module",
+          "frames": [],
+          "premise": "mutate is available and returns normally with unknown effects"
+        },
+        "lookup": "module",
+        "scope": {
+          "column": 0,
+          "kind": "module",
+          "line": 1
+        }
+      },
+      "review": "The earlier callable is declared available and returns normally, with effects unknown."
+    }
+  ],
+  "schema_version": 1
+}

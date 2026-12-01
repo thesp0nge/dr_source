@@ -18,9 +18,11 @@ REASONS = {
     "ambiguous": ("module_collision",),
     "unbound": ("missing_member", "unbound_name", "unbound_local"),
     "unsupported": ("unsupported_provider_initialization", "unsupported_package_initialization",
-                    "unsupported_namespace_layout"),
+                    "unsupported_namespace_layout", "unsupported_control_flow",
+                    "unsupported_namespace_effect", "unsupported_class_execution"),
     "unknown": ("incomplete_registration", "unverified_external_provider",
-                "missing_relative_import_anchor", "unknown_intervening_effect", "unknown_parameter"),
+                "missing_relative_import_anchor", "unknown_intervening_effect", "unknown_parameter",
+                "unknown_enclosing_value", "unknown_invocation"),
 }
 SPAN_FIELDS = ("line", "column", "end_line", "end_column")
 STAGES = ("before-registration", "after-partial-registration")
@@ -57,6 +59,11 @@ def identity_key(identity):
 
 
 def validate_identity(identity, kind, trees=None):
+    if kind == "call" and isinstance(identity, dict) and identity.get("kind") == "builtin":
+        fields(identity, "kind", "module", "name")
+        if identity["module"] != "builtins" or not nonempty(identity["name"]) or not identity["name"].isidentifier():
+            raise ValueError("invalid builtin callable identity")
+        return
     if kind == "provider":
         fields(identity, "file", "module", "kind")
         module_name(identity["module"])

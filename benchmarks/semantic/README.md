@@ -293,3 +293,15 @@ and factory-rule digests, and analyzer configuration. Fixed Python hash
 seed, normalized paths and deterministic ordering make equivalent runs
 reproducible. The reports characterize legacy behavior. Future implementations
 must satisfy the independent manifest expectations.
+
+## M04 lexical acceptance extension
+
+The default M03.2 reference remains pinned. Use `--reference M04` to run the
+separately pinned 68-case population. The
+[lexical acceptance specification](lexical-review.md) records the review of
+the original deferred calls, new controls, proof boundaries, scorer contract,
+and proposed M04.2 and M04.3 stages. The
+[M04.1.1 characterization](baselines/mission-04.1.1-characterization.json)
+uses the unchanged production engine. It records real provider/member
+evidence and legacy call observations. Full M04 acceptance fails while
+production lexical decisions are unavailable.
